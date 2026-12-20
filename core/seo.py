@@ -198,6 +198,22 @@ def genre_json_ld(genre, path: str) -> str:
     )
 
 
+CATALOG_TITLE = "Каталог книг з музикою"
+
+
+def catalog_json_ld() -> str:
+    path = reverse("core:book_list")
+    return graph(
+        {
+            "@type": "CollectionPage",
+            "name": CATALOG_TITLE,
+            "url": absolute_url(path),
+            "inLanguage": LANGUAGE,
+        },
+        breadcrumbs_ld(("Головна", reverse("core:home")), ("Каталог", path)),
+    )
+
+
 READING_GUIDE_TITLE = "Музика для читання: що слухати, коли читаєш книгу"
 
 

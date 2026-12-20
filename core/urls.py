@@ -1,5 +1,6 @@
 from django.urls import path
 
+from core.feeds import LatestMusicFeed
 from core.views import accounts, books, catalog, comments, music, pages, playlists, preferences, suggestions, verification
 
 app_name = "core"
@@ -7,6 +8,7 @@ app_name = "core"
 urlpatterns = [
     path("", catalog.home, name="home"),
     path("books/", catalog.book_list, name="book_list"),
+    path("feed/", LatestMusicFeed(), name="feed"),
     path("muzyka-dlya-chytannya/", catalog.reading_music, name="reading_music"),
     path("genre/<slug:slug>/", catalog.genre_detail, name="genre_detail"),
     path("about/", pages.about, name="about"),

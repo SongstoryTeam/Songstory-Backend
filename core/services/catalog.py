@@ -2,7 +2,7 @@ from dataclasses import dataclass
 
 from django.conf import settings
 from django.core.paginator import Page
-from django.db.models import Count
+from django.db.models import Case, Count, IntegerField, Q, Value, When
 
 from core.models import Book, Genre, listing_condition
 from core.utils.pagination import paginate
@@ -117,3 +117,21 @@ def popular_with_music(user, limit: int) -> list[Book]:
         .filter(recommendations_total__gt=0)
         .order_by("-recommendations_total", "-created_at")[:limit]
     )
+
+
+def related_books(user, book: Book, limit: int) -> list[Book]:
+    """Книги того ж жанру чи автора: спершу того самого автора, далі за кількістю рекомендацій."""
+    related = Q()
+    if book.genre_id:
+        related |= Q(genre_id=book.genre_id)
+    if book.author_id:
+        related |= Q(author_id=book.author_id)
+    if not related:
+        return []
+    queryset = visible_books(user).with_recommendation_count().filter(related).exclude(pk=book.pk)
+    ordering = ["-recommendations_total", "-created_at", "-pk"]
+    if book.author_id:
+        same_author = Case(When(author_id=book.author_id, then=Value(0)), default=Value(1), output_field=IntegerField())
+        queryset = queryset.annotate(author_rank=same_author)
+        ordering.insert(0, "author_rank")
+    return list(queryset.order_by(*ordering)[:limit])

@@ -35,6 +35,7 @@ play
 plus
 search
 settings
+share-2
 shield-check
 sun
 trash-2

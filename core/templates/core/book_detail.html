@@ -73,6 +73,7 @@
                     {% else %}
                         <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-accent">Увійдіть, щоб радити музику</a>
                     {% endif %}
+                    {% if book.is_approved %}{% include 'includes/_share_button.html' with share_title=book.title %}{% endif %}
                 </div>
             </div>
         </section>
@@ -124,6 +125,17 @@
                 {% endfor %}
             </div>
         </section>
+
+        {% if related_books %}
+            <section class="shelf mt-32" aria-labelledby="book-related">
+                <h2 class="section-title" id="book-related">Схожі книги</h2>
+                <div class="books-grid">
+                    {% for related in related_books %}
+                        {% include 'includes/_book_card.html' with book=related show_count=True %}
+                    {% endfor %}
+                </div>
+            </section>
+        {% endif %}
 
         {% include 'includes/_comments.html' %}
     </div>

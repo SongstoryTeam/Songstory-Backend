@@ -731,3 +731,7 @@
     width: 11px;
     height: 11px;
 }
+
+[data-share].is-done {
+    color: var(--clr-accent);
+}

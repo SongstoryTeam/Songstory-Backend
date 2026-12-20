@@ -88,6 +88,7 @@ def book_list(request):
             "sort_options": [(key, label) for key, (label, _) in catalog.SORT_OPTIONS.items()],
             "params": {"genre": GENRE_PARAM, "sort": SORT_PARAM, "music": MUSIC_PARAM, "page": PAGE_PARAM},
             "music_enabled": MUSIC_ENABLED,
+            "structured_data": seo.catalog_json_ld(),
         },
     )
 
