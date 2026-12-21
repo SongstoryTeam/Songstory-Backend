@@ -18,6 +18,12 @@
         </nav>
 
         <header class="chapter-header">
+            <span data-reading-mark hidden
+                  data-book="{{ book.slug }}"
+                  data-book-title="{{ book.title }}"
+                  data-chapter="{{ chapter.number }}"
+                  data-title="{{ chapter.display_title }}"
+                  data-url="{{ chapter.get_absolute_url }}"></span>
             <p class="eyebrow">Розділ {{ chapter.number }}</p>
             <h1 class="page-title">{{ chapter.display_title }}</h1>
             <p class="text-muted">{{ book.title }}{% if book.author %} · {{ book.author.name }}{% endif %}</p>

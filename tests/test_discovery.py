@@ -105,6 +105,20 @@ class DiscoveryPagesTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertNotContains(response, "data-share")
 
+    def test_chapter_page_carries_reading_bookmark_data(self):
+        response = self.client.get(self.chapter.get_absolute_url())
+        self.assertContains(response, "data-reading-mark")
+        self.assertContains(response, f'data-book="{self.book.slug}"')
+        self.assertContains(response, f'data-url="{self.chapter.get_absolute_url()}"')
+
+    def test_book_and_home_pages_have_continue_links(self):
+        book_page = self.client.get(self.book.get_absolute_url())
+        self.assertContains(book_page, f'data-continue hidden\n                       data-book="{self.book.slug}"')
+        self.assertContains(self.client.get(reverse("core:home")), "data-continue-last")
+
+    def test_privacy_policy_mentions_reading_bookmarks(self):
+        self.assertContains(self.client.get(reverse("core:privacy")), "закладки")
+
     def test_catalog_has_collection_structured_data(self):
         response = self.client.get(reverse("core:book_list"))
         raw = re.search(r'<script type="application/ld\+json">(.*?)</script>', response.content.decode(), re.S).group(1)

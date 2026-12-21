@@ -62,6 +62,11 @@
                 {% if book.description %}<p class="book-hero__description">{{ book.description|truncatechars:600 }}</p>{% endif %}
 
                 <div class="book-hero__actions">
+                    <a href="{{ book.get_absolute_url }}" class="btn btn-ghost" data-continue hidden
+                       data-book="{{ book.slug }}" data-label="Продовжити: {title}">
+                        <i data-lucide="book-open" size="16" aria-hidden="true"></i>
+                        <span data-continue-label></span>
+                    </a>
                     {% if user.is_authenticated %}
                         <a href="{% url 'core:recommend' book.slug %}" class="btn btn-accent">
                             <i data-lucide="plus" size="16" aria-hidden="true"></i> Порадити музику

@@ -22,6 +22,12 @@
             {% endif %}
         </header>
 
+        <a href="{% url 'core:book_list' %}" class="list-row" data-continue-last hidden
+           data-label="Продовжити читати «{book}» — {title}">
+            <i data-lucide="book-open" size="18" aria-hidden="true"></i>
+            <span class="list-row__title" data-continue-label></span>
+        </a>
+
         {% if genres %}
             <nav class="chips" aria-label="Жанри">
                 {% for genre in genres %}
