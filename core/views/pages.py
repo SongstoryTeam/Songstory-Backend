@@ -4,6 +4,8 @@ from django.http import HttpResponse
 from django.shortcuts import render
 from django.template.loader import render_to_string
 
+from core import seo
+
 SERVICE_WORKER_TEMPLATE = "pwa/sw.js"
 MANIFEST_TEMPLATE = "pwa/manifest.json"
 JAVASCRIPT_CONTENT_TYPE = "text/javascript"
@@ -22,7 +24,7 @@ def terms(request):
 
 
 def about(request):
-    return render(request, "core/about.html")
+    return render(request, "core/about.html", {"structured_data": seo.about_json_ld()})
 
 
 def robots_txt(request):

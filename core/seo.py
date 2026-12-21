@@ -169,20 +169,56 @@ def playlist_json_ld(playlist, tracks=()) -> str:
     )
 
 
-def website_json_ld() -> str:
+def developer_node() -> dict | None:
+    if not settings.DEVELOPER_NAME:
+        return None
+    node = {
+        "@type": "Person",
+        "@id": f"{absolute_url(reverse('core:about'))}#developer",
+        "name": settings.DEVELOPER_NAME,
+    }
+    if settings.DEVELOPER_ROLE:
+        node["jobTitle"] = settings.DEVELOPER_ROLE
+    if settings.DEVELOPER_URL:
+        node["url"] = settings.DEVELOPER_URL
+    if settings.DEVELOPER_PROFILES:
+        node["sameAs"] = list(settings.DEVELOPER_PROFILES)
+    return node
+
+
+def about_json_ld() -> str:
+    path = reverse("core:about")
     return graph(
         {
-            "@type": "WebSite",
-            "name": settings.SITE_NAME,
-            "url": absolute_url(reverse("core:home")),
+            "@type": "AboutPage",
+            "name": f"Про проєкт {settings.SITE_NAME}",
+            "url": absolute_url(path),
             "inLanguage": LANGUAGE,
-            "description": settings.SITE_DESCRIPTION,
         },
+        breadcrumbs_ld(("Головна", reverse("core:home")), ("Про проєкт", path)),
+        developer_node(),
+    )
+
+
+def website_json_ld() -> str:
+    developer = developer_node()
+    website = {
+        "@type": "WebSite",
+        "name": settings.SITE_NAME,
+        "url": absolute_url(reverse("core:home")),
+        "inLanguage": LANGUAGE,
+        "description": settings.SITE_DESCRIPTION,
+    }
+    if developer:
+        website["creator"] = {"@id": developer["@id"]}
+    return graph(
+        website,
         {
             "@type": "Organization",
             "name": settings.SITE_NAME,
             "url": absolute_url(reverse("core:home")),
         },
+        developer,
     )
 
 

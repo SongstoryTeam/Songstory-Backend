@@ -177,3 +177,58 @@ class FeedTests(TestCase):
     def test_feed_title_uses_site_name(self):
         channel, _ = self.entries()
         self.assertTrue(channel.find("title").text.startswith(settings.SITE_NAME))
+
+
+@override_settings(
+    CACHES=CACHES,
+    DEVELOPER_NAME="Іван Амброзяк",
+    DEVELOPER_ROLE="Backend-розробник",
+    DEVELOPER_URL="https://dev.test/uk/",
+    DEVELOPER_PROFILES=["https://linkedin.test/in/dev", "https://github.test/dev"],
+    **SITE,
+)
+class DeveloperCreditTests(TestCase):
+    def graph(self, name):
+        response = self.client.get(reverse(name))
+        raw = re.search(r'<script type="application/ld\+json">(.*?)</script>', response.content.decode(), re.S).group(1)
+        return response, {node["@type"]: node for node in json.loads(raw)["@graph"]}
+
+    def test_footer_has_no_developer_credit(self):
+        html = self.client.get(reverse("core:home")).content.decode()
+        footer = re.search(r"<footer>(.*?)</footer>", html, re.S).group(1)
+        self.assertNotIn("Розробка", footer)
+        self.assertNotIn("dev.test", footer)
+        self.assertNotIn("Амброзяк", footer)
+
+    def test_about_page_links_to_developer_site_with_author_rel(self):
+        response = self.client.get(reverse("core:about"))
+        self.assertContains(response, 'href="https://dev.test/uk/" rel="author noopener"')
+
+    def test_about_page_names_developer_but_no_other_person(self):
+        response, nodes = self.graph("core:about")
+        self.assertContains(response, "Розробка сайту")
+        self.assertContains(response, "backend-розробник")
+        person = nodes["Person"]
+        self.assertEqual(person["name"], "Іван Амброзяк")
+        self.assertEqual(person["jobTitle"], "Backend-розробник")
+        self.assertEqual(person["url"], "https://dev.test/uk/")
+        self.assertEqual(person["sameAs"], ["https://linkedin.test/in/dev", "https://github.test/dev"])
+        self.assertEqual({"AboutPage", "BreadcrumbList", "Person"}, set(nodes))
+
+    def test_website_graph_links_creator_to_the_same_person(self):
+        _, nodes = self.graph("core:home")
+        self.assertEqual(nodes["WebSite"]["creator"], {"@id": "https://songstory.test/about/#developer"})
+        self.assertEqual(nodes["Person"]["@id"], "https://songstory.test/about/#developer")
+
+    @override_settings(DEVELOPER_PROFILES=[])
+    def test_same_as_is_omitted_without_profiles(self):
+        _, nodes = self.graph("core:about")
+        self.assertNotIn("sameAs", nodes["Person"])
+
+    @override_settings(DEVELOPER_NAME="")
+    def test_credit_disappears_when_name_is_not_configured(self):
+        response, nodes = self.graph("core:about")
+        self.assertNotContains(response, "Розробка")
+        self.assertNotIn("Person", nodes)
+        _, home = self.graph("core:home")
+        self.assertNotIn("creator", home["WebSite"])

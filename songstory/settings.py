@@ -21,6 +21,10 @@ SITE_NAME = env_value("SITE_NAME", "Songstory")
 SITE_DOMAIN = env_value("SITE_DOMAIN", "localhost:8000")
 SITE_URL = env_value("SITE_URL", "http://localhost:8000")
 SITE_CONTACT_EMAIL = env("SITE_CONTACT_EMAIL", default="")
+DEVELOPER_NAME = env_value("DEVELOPER_NAME", "Іван Амброзяк")
+DEVELOPER_ROLE = env_value("DEVELOPER_ROLE", "Backend-розробник")
+DEVELOPER_URL = env_value("DEVELOPER_URL", "https://www.ivasx.pp.ua/uk/")
+DEVELOPER_PROFILES = [url.strip() for url in env.list("DEVELOPER_PROFILES", default=[]) if url.strip()]
 LEGAL_UPDATED = "21 грудня 2026"
 SITE_ID = 1
 

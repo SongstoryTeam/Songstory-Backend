@@ -80,6 +80,7 @@ tests/         тести моделей, сервісів, в'юх і нала�
 | --- | --- |
 | `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS` | базові налаштування Django |
 | `SITE_NAME`, `SITE_DOMAIN`, `SITE_URL`, `SITE_CONTACT_EMAIL` | назва, адреса й контакт сайту |
+| `DEVELOPER_NAME`, `DEVELOPER_ROLE`, `DEVELOPER_URL`, `DEVELOPER_PROFILES` | розробник сайту: ім'я, посада, особистий сайт і список профілів через кому (LinkedIn, GitHub). Показуються у футері, на сторінці «Про проєкт» і в розмітці для Google |
 | `DATABASE_URL`, `DB_CONN_MAX_AGE` | база даних і час життя з'єднань (Postgres) |
 | `REDIS_URL`, `REDIS_CONNECT_TIMEOUT`, `REDIS_SOCKET_TIMEOUT`, `REDIS_COOLDOWN` | кеш; при недоступному Redis сайт переходить на кеш у пам'яті й повертається за `REDIS_COOLDOWN` секунд |
 | `TRUSTED_PROXY_COUNT` | скільки reverse-proxy стоїть перед застосунком (Render або Nginx: 1); за замовчуванням 0 у режимі налагодження й 1 у проді, використовується для визначення IP клієнта в лімітах запитів |
