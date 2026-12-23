@@ -1,7 +1,7 @@
 from django.urls import path
 
 from core.feeds import LatestMusicFeed
-from core.views import accounts, books, catalog, comments, music, pages, playlists, preferences, suggestions, verification
+from core.views import accounts, books, catalog, comments, music, pages, playlists, preferences, queue, suggestions, verification
 
 app_name = "core"
 
@@ -26,11 +26,13 @@ urlpatterns = [
     path("suggestions/", suggestions.my_suggestions, name="my_suggestions"),
     path("suggestions/<int:pk>/withdraw/", suggestions.withdraw_suggestion, name="withdraw_suggestion"),
     path("book/<slug:slug>/tracks/", music.track_page, name="book_tracks"),
+    path("book/<slug:slug>/queue/", queue.book_queue, name="book_queue"),
     path("book/<slug:slug>/recommend/", music.recommend, name="recommend"),
     path("book/<slug:slug>/playlists/new/", playlists.playlist_create, name="playlist_create"),
     path("book/<slug:slug>/author/apply/", verification.apply_author, name="apply_author"),
     path("recommendations/<int:pk>/delete/", music.recommendation_delete, name="recommendation_delete"),
     path("playlist/<int:pk>/", playlists.playlist_detail, name="playlist_detail"),
+    path("playlist/<int:pk>/queue/", queue.playlist_queue, name="playlist_queue"),
     path("playlist/<int:pk>/tracks/add/", playlists.playlist_add_track, name="playlist_add_track"),
     path("playlist/<int:pk>/items/<int:item_pk>/remove/", playlists.playlist_remove_item, name="playlist_remove_item"),
     path("playlist/<int:pk>/delete/", playlists.playlist_delete, name="playlist_delete"),

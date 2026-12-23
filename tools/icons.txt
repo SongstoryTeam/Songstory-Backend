@@ -31,12 +31,15 @@ music
 palette
 pencil
 pencil-line
+pause
 play
 plus
 search
 settings
 share-2
 shield-check
+skip-back
+skip-forward
 sun
 trash-2
 user-check

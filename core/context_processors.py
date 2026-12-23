@@ -1,6 +1,8 @@
 from django.conf import settings
 from django.utils.text import slugify
 
+from core.services.music_links import player_apis
+
 
 def site(request) -> dict:
     return {
@@ -31,5 +33,7 @@ def site(request) -> dict:
         "SEARCH_SUGGEST_MIN_LENGTH": settings.SEARCH_SUGGEST_MIN_LENGTH,
         "SEARCH_SUGGEST_DEBOUNCE_MS": settings.SEARCH_SUGGEST_DEBOUNCE_MS,
         "COVER_CHECK_DEBOUNCE_MS": settings.COVER_CHECK_DEBOUNCE_MS,
+        "PLAYER_APIS": player_apis(),
+        "PLAYER_SAVE_INTERVAL_MS": settings.PLAYER_SAVE_INTERVAL_MS,
         "BUSY_SUBMIT_LABEL": settings.BUSY_SUBMIT_LABEL,
     }

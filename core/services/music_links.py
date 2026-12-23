@@ -13,6 +13,8 @@ class PlatformSpec:
     canonical_url: str
     embed_url: str
     oembed_url: str
+    media_id: str
+    player_api_url: str
 
 
 PLATFORMS: dict[str, PlatformSpec] = {
@@ -25,6 +27,8 @@ PLATFORMS: dict[str, PlatformSpec] = {
         canonical_url="https://www.youtube.com/watch?v={id}",
         embed_url="https://www.youtube-nocookie.com/embed/{id}",
         oembed_url="https://www.youtube.com/oembed?format=json&url={url}",
+        media_id="{id}",
+        player_api_url="https://www.youtube.com/iframe_api",
     ),
     Platform.SPOTIFY: PlatformSpec(
         patterns=(
@@ -34,6 +38,8 @@ PLATFORMS: dict[str, PlatformSpec] = {
         canonical_url="https://open.spotify.com/track/{id}",
         embed_url="https://open.spotify.com/embed/track/{id}",
         oembed_url="https://open.spotify.com/oembed?url={url}",
+        media_id="spotify:track:{id}",
+        player_api_url="https://open.spotify.com/embed/iframe-api/v1",
     ),
 }
 
@@ -68,6 +74,14 @@ def canonical_url(platform: str, external_id: str) -> str:
 
 def embed_url(platform: str, external_id: str) -> str:
     return PLATFORMS[platform].embed_url.format(id=external_id)
+
+
+def media_id(platform: str, external_id: str) -> str:
+    return PLATFORMS[platform].media_id.format(id=external_id)
+
+
+def player_apis() -> dict[str, str]:
+    return {str(platform): spec.player_api_url for platform, spec in PLATFORMS.items()}
 
 
 def fetch_metadata(link: ParsedLink) -> TrackMetadata | None:

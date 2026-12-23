@@ -19,6 +19,12 @@
             <p class="eyebrow">Плейлист · {{ playlist.user.username }}</p>
             <h1 class="page-title">{{ playlist.title }}</h1>
             {% if playlist.description %}<p class="text-muted">{{ playlist.description }}</p>{% endif %}
+            {% if items %}
+                <div class="mt-16">
+                    {% url 'core:playlist_queue' playlist.pk as queue_url %}
+                    {% include 'includes/_queue_button.html' %}
+                </div>
+            {% endif %}
             {% if book.is_approved %}
                 <div class="mt-16">{% include 'includes/_share_button.html' with share_title=playlist.title %}</div>
             {% endif %}
@@ -37,7 +43,7 @@
         <section class="mt-24" aria-labelledby="playlist-tracks">
             <h2 class="section-title" id="playlist-tracks">Треки</h2>
             {% for item in items %}
-                <article class="track-card">
+                <article class="track-card" data-track-id="{{ item.track.pk }}">
                     <div class="track-card__row">
                         <button type="button" class="track-card__play" data-play data-platform="{{ item.track.platform }}"
                                 data-embed-url="{{ item.track.embed_url }}" data-title="{{ item.track }}"

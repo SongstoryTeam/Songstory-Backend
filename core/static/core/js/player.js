@@ -8,6 +8,7 @@ function closePlayer(card) {
 }
 
 function openPlayer(card, button) {
+    document.dispatchEvent(new CustomEvent('player:preview'));
     const container = card.querySelector('.track-card__player');
     const frame = document.createElement('iframe');
     const source = new URL(button.dataset.embedUrl);
@@ -26,6 +27,10 @@ function openPlayer(card, button) {
     card.classList.add(OPEN_CLASS);
     button.setAttribute('aria-expanded', 'true');
 }
+
+document.addEventListener('player:queue', () => {
+    document.querySelectorAll(`.track-card.${OPEN_CLASS}`).forEach(closePlayer);
+});
 
 document.addEventListener('click', (event) => {
     const button = event.target.closest('[data-play]');

@@ -72,8 +72,8 @@ def grouped_recommendations(book: Book, chapter: Chapter | None, user) -> list[T
     return build_groups(with_relations(chapter_scope(book, chapter)), book, user)
 
 
-def scope_page(scope: QuerySet, book: Book, user, offset: int = 0, size: int = limits.TRACKS_PAGE_SIZE) -> TrackPage:
-    ranking = (
+def ranked_tracks(scope: QuerySet, book: Book) -> QuerySet:
+    return (
         scope.order_by()
         .values("track_id")
         .annotate(
@@ -83,6 +83,10 @@ def scope_page(scope: QuerySet, book: Book, user, offset: int = 0, size: int = l
         )
         .order_by("-author_picks", "-total", "first_at", "track_id")
     )
+
+
+def scope_page(scope: QuerySet, book: Book, user, offset: int = 0, size: int = limits.TRACKS_PAGE_SIZE) -> TrackPage:
+    ranking = ranked_tracks(scope, book)
     track_ids = [row["track_id"] for row in ranking[offset : offset + size]]
     position = {track_id: index for index, track_id in enumerate(track_ids)}
     groups = build_groups(with_relations(scope.filter(track_id__in=track_ids)), book, user)

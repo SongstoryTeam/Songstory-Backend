@@ -1,5 +1,5 @@
 {% load core_extras %}
-<article class="track-card">
+<article class="track-card" data-track-id="{{ group.track.pk }}">
     <div class="track-card__row">
         <button type="button" class="track-card__play" data-play data-platform="{{ group.track.platform }}"
                 data-embed-url="{{ group.track.embed_url }}" data-title="{{ group.track }}"
