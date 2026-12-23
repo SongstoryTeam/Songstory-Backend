@@ -1,0 +1,38 @@
+<aside class="player-dock" aria-label="Плеєр" hidden data-player-dock
+       data-save-interval="{{ PLAYER_SAVE_INTERVAL_MS }}"
+       data-position-label="{index} з {total}"
+       data-play-label="Слухати"
+       data-pause-label="Пауза"
+       data-load-error="Не вдалося завантажити плеєр. Натисніть «Слухати», щоб спробувати ще раз."
+       data-playback-error="Не вдалося відтворити трек. Відкрийте його на платформі або оберіть інший."
+       data-queue-error="Не вдалося отримати чергу. Спробуйте ще раз.">
+    <div class="player-dock__stage" data-player-stage></div>
+    <p class="player-dock__error" role="alert" hidden data-player-error></p>
+    <div class="player-dock__info" aria-live="polite">
+        <span class="player-dock__title" data-player-title></span>
+        <span class="player-dock__meta" data-player-artist></span>
+    </div>
+    <div class="player-dock__meta player-dock__source">
+        <span data-player-queue></span>
+        <span data-player-position></span>
+        <a target="_blank" rel="noopener noreferrer" data-player-link>
+            Відкрити <i data-lucide="external-link" size="11" aria-hidden="true"></i>
+        </a>
+    </div>
+    <div class="player-dock__controls">
+        <button type="button" class="player-dock__button" aria-label="Попередній трек" data-player-prev>
+            <i data-lucide="skip-back" size="18" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="player-dock__button player-dock__button--main" data-player-toggle>
+            <span class="player-dock__icon-play"><i data-lucide="play" size="20" aria-hidden="true"></i></span>
+            <span class="player-dock__icon-pause"><i data-lucide="pause" size="20" aria-hidden="true"></i></span>
+        </button>
+        <button type="button" class="player-dock__button" aria-label="Наступний трек" data-player-next>
+            <i data-lucide="skip-forward" size="18" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="player-dock__button player-dock__close" aria-label="Закрити плеєр" data-player-close>
+            <i data-lucide="x" size="18" aria-hidden="true"></i>
+        </button>
+    </div>
+</aside>
+{{ PLAYER_APIS|json_script:"player-apis" }}
