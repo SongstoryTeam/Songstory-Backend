@@ -378,22 +378,6 @@
     font-weight: 500;
 }
 
-.track-card__player:not(:empty) {
-    margin-top: 14px;
-}
-
-.track-card__frame {
-    display: block;
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    border: 0;
-    border-radius: 10px;
-}
-
-.track-card__frame--spotify {
-    aspect-ratio: auto;
-}
-
 .list-row {
     display: flex;
     align-items: center;

@@ -45,10 +45,10 @@
             {% for item in items %}
                 <article class="track-card" data-track-id="{{ item.track.pk }}">
                     <div class="track-card__row">
-                        <button type="button" class="track-card__play" data-play data-platform="{{ item.track.platform }}"
-                                data-embed-url="{{ item.track.embed_url }}" data-title="{{ item.track }}"
-                                aria-label="Слухати: {{ item.track.title }}" aria-expanded="false">
-                            <i data-lucide="play" size="18" aria-hidden="true"></i>
+                        <button type="button" class="track-card__play" data-play
+                                aria-label="Слухати: {{ item.track.title }}" aria-pressed="false">
+                            <span class="track-card__icon-play"><i data-lucide="play" size="18" aria-hidden="true"></i></span>
+                            <span class="track-card__icon-pause"><i data-lucide="pause" size="18" aria-hidden="true"></i></span>
                         </button>
                         <div class="track-card__info">
                             <div class="track-card__title">{{ item.track.title }}</div>
@@ -61,7 +61,6 @@
                             </form>
                         {% endif %}
                     </div>
-                    <div class="track-card__player"></div>
                 </article>
             {% empty %}
                 <div class="empty-state empty-state--inline">

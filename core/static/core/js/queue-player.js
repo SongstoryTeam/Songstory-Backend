@@ -53,6 +53,7 @@
         }
         dock.classList.toggle('is-playing', value);
         toggle.setAttribute('aria-label', value ? dock.dataset.pauseLabel : dock.dataset.playLabel);
+        markCurrent();
     }
 
     function setMini(mini) {
@@ -81,7 +82,10 @@
     function markCurrent() {
         const id = state ? String(currentTrack().id) : null;
         document.querySelectorAll('[data-track-id]').forEach((card) => {
-            card.classList.toggle('is-current', card.dataset.trackId === id);
+            const current = card.dataset.trackId === id;
+            card.classList.toggle('is-current', current);
+            card.classList.toggle('is-playing', current && playing);
+            card.querySelector('[data-play]')?.setAttribute('aria-pressed', String(current && playing));
         });
     }
 
@@ -171,16 +175,21 @@
         showError(dock.dataset.playbackError);
     }
 
-    async function open(button) {
+    async function open(button, source, trackId) {
         const ticket = ++requested;
         button.disabled = true;
         try {
-            const response = await fetch(button.dataset.queueUrl, {headers: {Accept: 'application/json'}});
+            const response = await fetch(source, {headers: {Accept: 'application/json'}});
             if (!response.ok) throw new Error(`Queue request failed: ${response.status}`);
             const queue = await response.json();
             if (ticket !== requested || !queue.tracks.length) return;
-            document.dispatchEvent(new CustomEvent('player:queue'));
-            state = {title: queue.title, tracks: queue.tracks, index: 0, position: 0};
+            const index = trackId ? queue.tracks.findIndex((track) => String(track.id) === trackId) : 0;
+            if (index < 0) {
+                dock.hidden = false;
+                showError(dock.dataset.queueError);
+                return;
+            }
+            state = {source, title: queue.title, tracks: queue.tracks, index, position: 0};
             await start({autoplay: true});
         } catch (error) {
             dock.hidden = false;
@@ -188,6 +197,32 @@
         } finally {
             button.disabled = false;
         }
+    }
+
+    function togglePlayback() {
+        if (!state) return;
+        if (!active) start({autoplay: true, position: state.position});
+        else if (playing) active.pause();
+        else active.play();
+    }
+
+    function playCard(button) {
+        const {trackId} = button.closest('[data-track-id]').dataset;
+        if (state && String(currentTrack().id) === trackId) {
+            togglePlayback();
+            return;
+        }
+        const source = document.querySelector('[data-queue-url]')?.dataset.queueUrl;
+        if (!source) return;
+        const index = state?.source === source
+            ? state.tracks.findIndex((track) => String(track.id) === trackId)
+            : -1;
+        if (index < 0) {
+            open(button, source, trackId);
+            return;
+        }
+        state.index = index;
+        start({autoplay: true});
     }
 
     function close() {
@@ -201,7 +236,7 @@
         setPlaying(false);
         showError('');
         dock.hidden = true;
-        document.querySelectorAll('.is-current[data-track-id]').forEach((card) => card.classList.remove('is-current'));
+        markCurrent();
         try {
             sessionStorage.removeItem(storageKey);
         } catch (error) {
@@ -210,29 +245,18 @@
     }
 
     document.addEventListener('click', (event) => {
-        const button = event.target.closest('[data-queue-url]');
-        if (button) open(button);
+        const queueButton = event.target.closest('[data-queue-url]');
+        if (queueButton) open(queueButton, queueButton.dataset.queueUrl);
+        const cardButton = event.target.closest('[data-play]');
+        if (cardButton) playCard(cardButton);
     });
 
-    toggle.addEventListener('click', () => {
-        if (!state) return;
-        if (!active) {
-            start({autoplay: true, position: state.position});
-            return;
-        }
-        if (playing) {
-            active.pause();
-            return;
-        }
-        document.dispatchEvent(new CustomEvent('player:queue'));
-        active.play();
-    });
+    toggle.addEventListener('click', togglePlayback);
     previousButton.addEventListener('click', () => state && move(-1));
     nextButton.addEventListener('click', () => state && move(1));
     part('close').addEventListener('click', close);
     sizeButton.addEventListener('click', toggleSize);
     setMini(storedMini());
-    document.addEventListener('player:preview', () => active?.pause());
 
     new ResizeObserver(() => {
         document.documentElement.style.setProperty('--player-dock-space', `${dock.offsetHeight}px`);

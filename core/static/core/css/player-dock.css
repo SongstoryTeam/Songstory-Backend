@@ -163,3 +163,12 @@
 body:has(.player-dock:not([hidden])) .app-content {
     padding-bottom: calc(var(--player-dock-space, 0px) + var(--space-5));
 }
+
+.track-card__icon-pause,
+.track-card.is-playing .track-card__icon-play {
+    display: none;
+}
+
+.track-card.is-playing .track-card__icon-pause {
+    display: block;
+}
