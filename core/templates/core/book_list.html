@@ -1,5 +1,4 @@
 {% extends 'base.html' %}
-{% load static %}
 {% load core_extras %}
 
 {% block title %}Каталог книг з музикою для читання{% if result.page.number > 1 %} — сторінка {{ result.page.number }}{% endif %} | {{ SITE_NAME }}{% endblock %}
@@ -93,6 +92,3 @@
     </div>
 {% endblock %}
 
-{% block extra_js %}
-    <script src="{% static 'core/js/catalog.js' %}" defer></script>
-{% endblock %}

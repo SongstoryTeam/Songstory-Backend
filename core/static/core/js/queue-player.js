@@ -9,6 +9,8 @@
     const toggle = dock.querySelector('[data-player-toggle]');
     const previousButton = dock.querySelector('[data-player-prev]');
     const nextButton = dock.querySelector('[data-player-next]');
+    const sizeButton = dock.querySelector('[data-player-size]');
+    const sizeKey = `${document.documentElement.dataset.cachePrefix}player-mini`;
     const part = (name) => dock.querySelector(`[data-player-${name}]`);
 
     const adapters = new Map();
@@ -51,6 +53,29 @@
         }
         dock.classList.toggle('is-playing', value);
         toggle.setAttribute('aria-label', value ? dock.dataset.pauseLabel : dock.dataset.playLabel);
+    }
+
+    function setMini(mini) {
+        dock.classList.toggle('is-mini', mini);
+        sizeButton.setAttribute('aria-label', mini ? dock.dataset.expandLabel : dock.dataset.shrinkLabel);
+    }
+
+    function storedMini() {
+        try {
+            return localStorage.getItem(sizeKey) === 'true';
+        } catch (error) {
+            return false;
+        }
+    }
+
+    function toggleSize() {
+        const mini = !dock.classList.contains('is-mini');
+        setMini(mini);
+        try {
+            localStorage.setItem(sizeKey, String(mini));
+        } catch (error) {
+            return;
+        }
     }
 
     function markCurrent() {
@@ -205,6 +230,8 @@
     previousButton.addEventListener('click', () => state && move(-1));
     nextButton.addEventListener('click', () => state && move(1));
     part('close').addEventListener('click', close);
+    sizeButton.addEventListener('click', toggleSize);
+    setMini(storedMini());
     document.addEventListener('player:preview', () => active?.pause());
 
     new ResizeObserver(() => {

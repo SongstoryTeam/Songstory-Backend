@@ -14,16 +14,20 @@ function setupRail(shelf) {
         previous.disabled = rail.scrollLeft <= EDGE_TOLERANCE;
         next.disabled = rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - EDGE_TOLERANCE;
     };
+    const refresh = () => (shelf.isConnected ? update() : window.removeEventListener('resize', refresh));
     const scroll = (direction) =>
         rail.scrollBy({left: direction * rail.clientWidth * SCROLL_FRACTION, behavior: 'smooth'});
 
     previous.addEventListener('click', () => scroll(-1));
     next.addEventListener('click', () => scroll(1));
     rail.addEventListener('scroll', update, {passive: true});
-    window.addEventListener('resize', update);
+    window.addEventListener('resize', refresh);
     update();
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+function setupRails() {
     document.querySelectorAll('.shelf').forEach(setupRail);
-});
+}
+
+document.addEventListener('DOMContentLoaded', setupRails);
+document.addEventListener('page:load', setupRails);

@@ -98,7 +98,6 @@ const MenuControl = (() => {
     }
 
     function init() {
-        if (!document.querySelector(ROOT_SELECTOR)) return;
         document.addEventListener('click', onClick);
         document.addEventListener('keydown', onKeydown);
     }

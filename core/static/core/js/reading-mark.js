@@ -41,25 +41,30 @@
         link.hidden = false;
     }
 
-    const mark = document.querySelector('[data-reading-mark]');
-    if (mark) {
-        const entries = readAll();
-        entries[mark.dataset.book] = {
-            bookTitle: mark.dataset.bookTitle,
-            number: Number(mark.dataset.chapter),
-            title: mark.dataset.title,
-            url: mark.dataset.url,
-            at: Date.now(),
-        };
-        writeAll(entries);
+    function apply() {
+        const mark = document.querySelector('[data-reading-mark]');
+        if (mark) {
+            const entries = readAll();
+            entries[mark.dataset.book] = {
+                bookTitle: mark.dataset.bookTitle,
+                number: Number(mark.dataset.chapter),
+                title: mark.dataset.title,
+                url: mark.dataset.url,
+                at: Date.now(),
+            };
+            writeAll(entries);
+        }
+
+        const bookLink = document.querySelector('[data-continue]');
+        if (bookLink) show(bookLink, readAll()[bookLink.dataset.book]);
+
+        const lastLink = document.querySelector('[data-continue-last]');
+        if (lastLink) {
+            const [latest] = Object.values(readAll()).sort((a, b) => b.at - a.at);
+            show(lastLink, latest);
+        }
     }
 
-    const bookLink = document.querySelector('[data-continue]');
-    if (bookLink) show(bookLink, readAll()[bookLink.dataset.book]);
-
-    const lastLink = document.querySelector('[data-continue-last]');
-    if (lastLink) {
-        const [latest] = Object.values(readAll()).sort((a, b) => b.at - a.at);
-        show(lastLink, latest);
-    }
+    apply();
+    document.addEventListener('page:load', apply);
 })();

@@ -29,6 +29,11 @@ async function setupServiceWorker() {
     }
 }
 
+document.addEventListener('page:load', () => {
+    applyIconSizes();
+    window.lucide?.createIcons();
+});
+
 document.addEventListener('DOMContentLoaded', () => {
     applyIconSizes();
     window.lucide?.createIcons();

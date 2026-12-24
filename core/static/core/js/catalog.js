@@ -1,3 +1,3 @@
-document.querySelectorAll('[data-catalog-filters]').forEach((form) => {
-    form.addEventListener('change', () => form.requestSubmit());
+document.addEventListener('change', (event) => {
+    event.target.closest('[data-catalog-filters]')?.requestSubmit();
 });

@@ -23,8 +23,10 @@ list-music
 list-plus
 log-in
 log-out
+maximize-2
 menu
 message-square
+minimize-2
 monitor
 moon
 music

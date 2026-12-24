@@ -106,17 +106,54 @@
     color: var(--clr-white);
 }
 
-.player-dock__close {
+.player-dock__size {
     margin-left: auto;
 }
 
+.player-dock__icon-expand,
+.player-dock.is-mini .player-dock__icon-shrink,
 .player-dock__icon-pause,
 .player-dock.is-playing .player-dock__icon-play {
     display: none;
 }
 
+.player-dock.is-mini .player-dock__icon-expand,
 .player-dock.is-playing .player-dock__icon-pause {
     display: block;
+}
+
+.player-dock.is-mini {
+    left: auto;
+    width: 210px;
+    gap: var(--space-1);
+    padding: var(--space-1);
+}
+
+.player-dock.is-mini:has([data-platform="spotify"]:not([hidden])) {
+    width: 270px;
+}
+
+.player-dock.is-mini .player-dock__screen[data-platform="spotify"] {
+    height: 80px;
+}
+
+.player-dock.is-mini .player-dock__info,
+.player-dock.is-mini .player-dock__source {
+    display: none;
+}
+
+.player-dock.is-mini .player-dock__controls {
+    justify-content: space-between;
+    gap: 0;
+}
+
+.player-dock.is-mini .player-dock__button {
+    width: 40px;
+    height: 40px;
+}
+
+.player-dock.is-mini .player-dock__size {
+    margin-left: 0;
 }
 
 .track-card.is-current {
