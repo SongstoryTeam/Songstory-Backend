@@ -210,6 +210,7 @@
 
 .book-hero__description {
     max-width: 62ch;
+    margin-top: 20px;
     line-height: 1.65;
     color: var(--clr-ink);
 }
@@ -565,7 +566,29 @@ a.list-row:hover {
     }
 
     .book-hero__cover {
-        max-width: 160px;
+        width: 160px;
+        justify-self: center;
+    }
+
+    .book-hero__body {
+        text-align: center;
+    }
+
+    .book-hero__meta {
+        justify-content: center;
+    }
+
+    .book-hero__actions {
+        flex-direction: column;
+    }
+
+    .book-hero__actions .btn {
+        justify-content: center;
+        width: 100%;
+    }
+
+    .book-hero__description {
+        text-align: left;
     }
 
     .track-card__row {

@@ -39,6 +39,7 @@
 
 .topbar__search {
     flex: 1;
+    min-width: 0;
     display: flex;
     align-items: center;
     gap: 10px;
@@ -89,7 +90,7 @@
 
 @media (max-width: 600px) {
     .topbar__action-label,
-    .topbar__action--secondary {
+    .topbar__actions .topbar__action--secondary {
         display: none;
     }
 }

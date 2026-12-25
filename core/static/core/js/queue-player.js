@@ -63,10 +63,12 @@
 
     function storedMini() {
         try {
-            return localStorage.getItem(sizeKey) === 'true';
+            const saved = localStorage.getItem(sizeKey);
+            if (saved !== null) return saved === 'true';
         } catch (error) {
-            return false;
+            return window.matchMedia(dock.dataset.compactQuery).matches;
         }
+        return window.matchMedia(dock.dataset.compactQuery).matches;
     }
 
     function toggleSize() {

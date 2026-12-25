@@ -59,8 +59,6 @@
                     <li><i data-lucide="book-open" size="14" aria-hidden="true"></i> {{ chapters|length }} {{ chapters|length|uk_plural:"розділ,розділи,розділів" }}</li>
                     <li><i data-lucide="music" size="14" aria-hidden="true"></i> {{ tracks_total }} {{ tracks_total|uk_plural:"трек,треки,треків" }}</li>
                 </ul>
-                {% if book.description %}<p class="book-hero__description">{{ book.description|truncatechars:600 }}</p>{% endif %}
-
                 <div class="book-hero__actions">
                     {% if page.groups %}
                         {% url 'core:book_queue' book.slug as queue_url %}
@@ -80,10 +78,11 @@
                         </a>
                         {% include 'includes/_book_menu.html' %}
                     {% else %}
-                        <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-accent">Увійдіть, щоб радити музику</a>
+                        <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-ghost">Увійдіть, щоб радити музику</a>
                     {% endif %}
                     {% if book.is_approved %}{% include 'includes/_share_button.html' with share_title=book.title %}{% endif %}
                 </div>
+                {% if book.description %}<p class="book-hero__description">{{ book.description|truncatechars:600 }}</p>{% endif %}
             </div>
         </section>
 
@@ -123,7 +122,7 @@
                         </span>
                         <span class="chapter-card__stat">
                             <i data-lucide="music" size="12" aria-hidden="true"></i>
-                            {{ chapter.recommendations_total }}
+                            {{ chapter.tracks_total }}
                         </span>
                     </a>
                 {% empty %}

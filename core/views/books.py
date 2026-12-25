@@ -66,7 +66,7 @@ def book_detail(request, slug: str):
     showing_original = request.GET.get(ORIGINAL_VIEW_PARAM) == ORIGINAL_VIEW_VALUE
     if suggestion and not showing_original:
         suggestion_service.preview(book, suggestion)
-    chapters = book.chapters.annotate(recommendations_total=Count("recommendations"))
+    chapters = book.chapters.annotate(tracks_total=Count("recommendations__track", distinct=True))
     scope, groups_from_chapters = book_scope(book)
     playlists = book.playlists.select_related("user").annotate(tracks_total=Count("items"))
     page = first_page(scope, book, request.user)

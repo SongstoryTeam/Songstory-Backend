@@ -11,9 +11,9 @@
         {% if not book.is_approved %}<span class="tag book-card__status">На перевірці</span>{% endif %}
         <div class="book-card__title">{{ book.title }}</div>
         {% if book.author %}<div class="book-card__author">{{ book.author.name }}</div>{% endif %}
-        {% if show_count and book.recommendations_total %}
+        {% if show_count and book.tracks_total %}
             <div class="book-card__count">
-                <i data-lucide="music" size="12" aria-hidden="true"></i> {{ book.recommendations_total }}
+                <i data-lucide="music" size="12" aria-hidden="true"></i> {{ book.tracks_total }}
             </div>
         {% endif %}
     </div>

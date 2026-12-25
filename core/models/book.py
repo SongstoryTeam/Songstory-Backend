@@ -126,7 +126,10 @@ class BookQuerySet(models.QuerySet):
         ).order_by("match_rank", "-created_at", "-pk")
 
     def with_recommendation_count(self) -> "BookQuerySet":
-        return self.annotate(recommendations_total=Count("recommendations", distinct=True))
+        return self.annotate(
+            recommendations_total=Count("recommendations", distinct=True),
+            tracks_total=Count("recommendations__track", distinct=True),
+        )
 
 
 class Book(models.Model):

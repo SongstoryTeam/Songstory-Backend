@@ -37,7 +37,7 @@
             <p class="toolbar__count" role="status" aria-live="polite">
                 {% if page.paginator.num_pages > 1 %}
                     Показано {{ page.start_index }}–{{ page.end_index }} з {{ result.total }}
-                {% else %}
+                {% elif result.is_filtered %}
                     {{ result.total }} {{ result.total|uk_plural:"книга,книги,книг" }}
                 {% endif %}
             </p>

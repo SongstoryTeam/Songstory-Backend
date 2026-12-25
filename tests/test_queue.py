@@ -85,3 +85,10 @@ class QueueTests(TestCase):
             self.client.get(self.chapter.get_absolute_url()),
             f'data-queue-url="{reverse("core:book_queue", args=[self.book.slug])}?chapter=1"',
         )
+
+    def test_book_card_counts_tracks_not_recommendations(self):
+        self.recommend(self.first)
+        self.recommend(self.first, self.other)
+        self.recommend(self.first, chapter=self.chapter)
+        book = Book.objects.with_recommendation_count().get(pk=self.book.pk)
+        self.assertEqual((book.tracks_total, book.recommendations_total), (1, 3))
