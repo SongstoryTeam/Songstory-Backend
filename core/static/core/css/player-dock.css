@@ -16,6 +16,46 @@
     box-shadow: var(--shadow-lg);
 }
 
+.player-dock {
+    translate: var(--drag-x, 0px) var(--drag-y, 0px);
+}
+
+.player-dock__handle {
+    display: grid;
+    place-items: center;
+    min-height: 16px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: grab;
+}
+
+.player-dock__handle::before {
+    content: "";
+    width: 32px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--clr-muted);
+    opacity: .5;
+}
+
+.player-dock__handle,
+.player-dock__info,
+.player-dock__source {
+    touch-action: none;
+    user-select: none;
+}
+
+.player-dock__info,
+.player-dock__source {
+    cursor: grab;
+}
+
+.player-dock.is-dragging,
+.player-dock.is-dragging * {
+    cursor: grabbing;
+}
+
 .player-dock[hidden],
 .player-dock__screen[hidden] {
     display: none;
@@ -233,29 +273,75 @@ body:has(.player-dock:not([hidden])) .app-content {
     }
 
     .player-dock.is-mini:has([data-platform="youtube"]:not([hidden])) {
-        grid-template-columns: 200px minmax(0, 1fr);
-        grid-template-rows: 1fr auto auto;
-        column-gap: var(--space-1);
-        row-gap: 0;
+        grid-template-columns: 204px repeat(3, minmax(0, 1fr));
+        grid-template-rows: auto 1fr auto;
+        gap: 0;
     }
 
     .player-dock.is-mini:has([data-platform="youtube"]:not([hidden])) .player-dock__stage {
         grid-area: 1 / 1 / 4 / 2;
+        margin-right: var(--space-1);
+    }
+
+    .player-dock.is-mini:has([data-platform="youtube"]:not([hidden])) .player-dock__controls {
+        display: contents;
+    }
+
+    .player-dock.is-mini:has([data-platform="youtube"]:not([hidden])) .player-dock__handle {
+        grid-area: 1 / 2;
+    }
+    .player-dock.is-mini:has([data-platform="youtube"]:not([hidden])) .player-dock__size {
+        grid-area: 1 / 3;
+    }
+
+    .player-dock.is-mini:has([data-platform="youtube"]:not([hidden])) .player-dock__close {
+        grid-area: 1 / 4;
     }
 
     .player-dock.is-mini:has([data-platform="youtube"]:not([hidden])) .player-dock__info {
-        grid-area: 1 / 2;
+        grid-area: 2 / 2 / 3 / 5;
         align-content: center;
         padding-inline: var(--space-2);
         overflow: hidden;
     }
 
-    .player-dock.is-mini:has([data-platform="youtube"]:not([hidden])) .player-dock__error {
-        grid-area: 2 / 2;
-        font-size: var(--text-xs);
-    }
-
-    .player-dock.is-mini:has([data-platform="youtube"]:not([hidden])) .player-dock__controls {
+    .player-dock.is-mini:has([data-platform="youtube"]:not([hidden])) [data-player-prev] {
         grid-area: 3 / 2;
     }
+
+    .player-dock.is-mini:has([data-platform="youtube"]:not([hidden])) [data-player-toggle] {
+        grid-area: 3 / 3;
+    }
+
+    .player-dock.is-mini:has([data-platform="youtube"]:not([hidden])) [data-player-next] {
+        grid-area: 3 / 4;
+    }
+
+    .player-dock.is-mini:has([data-platform="youtube"]:not([hidden])) .player-dock__button {
+        justify-self: center;
+    }
+
+    .player-dock.is-mini:has([data-platform="youtube"]:not([hidden])) .player-dock__error {
+        grid-area: 4 / 1 / 5 / 5;
+        font-size: var(--text-xs);
+    }
+}
+
+.track-card__icon-play,
+.player-dock__icon-play,
+.player-dock__icon-shrink,
+.track-card.is-playing .track-card__icon-pause,
+.player-dock.is-playing .player-dock__icon-pause,
+.player-dock.is-mini .player-dock__icon-expand {
+    display: flex;
+}
+
+.track-card.is-playing .track-card__icon-play,
+.player-dock.is-playing .player-dock__icon-play,
+.player-dock.is-mini .player-dock__icon-shrink {
+    display: none;
+}
+
+.track-card__icon-play {
+    translate: 1px 0;
 }
