@@ -1,7 +1,9 @@
 arrow-left
 arrow-right
+at-sign
 badge-check
 badge-x
+bell
 book-open
 calendar
 check
@@ -14,9 +16,13 @@ ellipsis
 external-link
 eye
 eye-off
+facebook
 file-text
+globe
+heart
 history
 home
+instagram
 layout-dashboard
 library
 list-music
@@ -30,13 +36,15 @@ minimize-2
 monitor
 moon
 music
+music-2
 palette
+pause
 pencil
 pencil-line
-pause
 play
 plus
 search
+send
 settings
 share-2
 shield-check
@@ -50,3 +58,4 @@ user-round
 user-x
 users
 x
+youtube

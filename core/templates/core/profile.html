@@ -16,6 +16,9 @@
                     <p class="profile-header__bio">{{ user.profile.bio|linebreaksbr }}</p>
                 {% endif %}
             </div>
+            <a href="{% url 'core:reader_detail' user.username %}" class="btn btn-ghost btn-sm profile-header__action">
+                <i data-lucide="eye" size="16" aria-hidden="true"></i> Публічна сторінка
+            </a>
             <a href="{% url 'core:settings' %}#avatar" class="btn btn-ghost btn-sm profile-header__action">
                 <i data-lucide="pencil-line" size="16" aria-hidden="true"></i> Моє фото
             </a>
@@ -32,6 +35,7 @@
                     <div class="form-group">
                         <label for="{{ field.id_for_label }}">{{ field.label }}</label>
                         {{ field }}
+                        {% if field.help_text %}<p class="text-muted text-xs">{{ field.help_text }}</p>{% endif %}
                         {% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
                     </div>
                 {% endfor %}
@@ -79,6 +83,12 @@
             <section class="mt-32" aria-labelledby="my-books">
                 <h2 class="section-title" id="my-books">Мої книги</h2>
                 {% for book in authored_books %}
+                    {% if book.author %}
+                        <a href="{% url 'core:author_edit' book.author.slug %}" class="list-row">
+                            <i data-lucide="pencil-line" size="18" aria-hidden="true"></i>
+                            <span class="list-row__title">Моя сторінка письменника: {{ book.author.name }}</span>
+                        </a>
+                    {% endif %}
                     <a href="{{ book.get_absolute_url }}" class="list-row">
                         <i data-lucide="book-open" size="18" aria-hidden="true"></i>
                         <span class="list-row__title">{{ book.title }}</span>

@@ -1,4 +1,18 @@
-from . import accounts, books, catalog, comments, music, pages, playlists, preferences, suggestions, verification
+from . import (
+    accounts,
+    books,
+    catalog,
+    comments,
+    music,
+    notifications,
+    pages,
+    people,
+    playlists,
+    preferences,
+    reactions,
+    suggestions,
+    verification,
+)
 
 __all__ = [
     "accounts",
@@ -6,9 +20,12 @@ __all__ = [
     "catalog",
     "comments",
     "music",
+    "notifications",
     "pages",
+    "people",
     "playlists",
     "preferences",
+    "reactions",
     "suggestions",
     "verification",
 ]

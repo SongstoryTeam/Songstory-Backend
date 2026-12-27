@@ -1,6 +1,6 @@
 <div class="comment-card__header">
     {% include 'includes/_avatar.html' with person=comment.user size='sm' %}
-    <strong class="text-sm">{{ comment.user.username }}</strong>
+    <a href="{% url 'core:reader_detail' comment.user.username %}" class="text-sm"><strong>{{ comment.user.username }}</strong></a>
     <span class="text-muted text-xs">{{ comment.created_at|timesince }} тому</span>
     {% if user == comment.user or user.is_staff %}
         <form method="post" action="{% url 'core:delete_comment' comment.pk %}" class="comment-card__delete" data-no-busy>

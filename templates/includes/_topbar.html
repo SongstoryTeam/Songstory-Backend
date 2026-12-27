@@ -26,6 +26,13 @@
             {% if staff_nav %}
                 {% include 'staffpanel/_topbar_entry.html' %}
             {% endif %}
+            <a href="{% url 'core:notifications' %}" class="topbar__button topbar__bell"
+               aria-label="Сповіщення{% if unread_notifications %}: {{ unread_notifications }} нових{% endif %}">
+                <i data-lucide="bell" size="20" aria-hidden="true"></i>
+                {% if unread_notifications %}
+                    <span class="topbar__bell-badge" aria-hidden="true">{% if unread_notifications > NOTIFICATION_BADGE_CAP %}{{ NOTIFICATION_BADGE_CAP }}+{% else %}{{ unread_notifications }}{% endif %}</span>
+                {% endif %}
+            </a>
             <a href="{% url 'core:create_book' %}" class="btn btn-accent btn-sm">
                 <i data-lucide="plus" size="16" aria-hidden="true"></i>
                 <span class="topbar__action-label">Додати книгу</span>

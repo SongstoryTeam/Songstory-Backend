@@ -1,0 +1,129 @@
+.toggle-form {
+    margin: 0;
+}
+
+.like-button {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 56px;
+    min-height: 34px;
+    padding: 6px 12px;
+    border: 1px solid var(--clr-border);
+    border-radius: 100px;
+    background: transparent;
+    color: var(--clr-muted);
+    font: inherit;
+    font-size: var(--text-sm);
+    cursor: pointer;
+    transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+
+.like-button:not(.like-button--static):hover,
+.like-button.is-active {
+    color: var(--clr-accent);
+    border-color: var(--clr-accent);
+}
+
+.like-button.is-active {
+    background: var(--clr-accent-lt);
+}
+
+.like-button.is-active svg {
+    fill: currentColor;
+}
+
+.like-button--static {
+    cursor: default;
+}
+
+.follow-button__on,
+.follow-button.is-active .follow-button__off {
+    display: none;
+}
+
+.follow-button.is-active .follow-button__on {
+    display: inline;
+}
+
+.follow-button.is-active {
+    border-color: var(--clr-accent);
+    color: var(--clr-accent);
+}
+
+.follow-button__count {
+    color: var(--clr-muted);
+}
+
+.header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.profile-header--public {
+    flex-wrap: wrap;
+}
+
+.author-photo {
+    flex: none;
+    width: 128px;
+    height: 128px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.author-bio {
+    max-width: 70ch;
+    color: var(--clr-text-secondary);
+    overflow-wrap: anywhere;
+}
+
+.social-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.social-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--text-sm);
+    color: var(--clr-muted);
+}
+
+.social-links a:hover {
+    color: var(--clr-accent);
+}
+
+.topbar__bell {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+}
+
+.topbar__bell-badge {
+    position: absolute;
+    top: -2px;
+    right: -4px;
+    min-width: 18px;
+    padding: 0 5px;
+    border-radius: 100px;
+    background: var(--clr-accent);
+    color: var(--clr-white);
+    font-size: 11px;
+    line-height: 18px;
+    text-align: center;
+}
+
+.list-row.is-unread {
+    border-color: var(--clr-accent);
+    background: var(--clr-accent-lt);
+}

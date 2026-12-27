@@ -9,6 +9,7 @@ from core.services import suggestions as suggestion_service
 
 from .models import (
     Author,
+    AuthorLink,
     AuthorVerification,
     Book,
     BookEditSuggestion,
@@ -35,8 +36,14 @@ class GenreAdmin(admin.ModelAdmin):
     search_fields = ("name",)
 
 
+class AuthorLinkInline(admin.TabularInline):
+    model = AuthorLink
+    extra = 0
+
+
 @admin.register(Author)
 class AuthorAdmin(admin.ModelAdmin):
+    inlines = [AuthorLinkInline]
     list_display = ("name", "slug")
     search_fields = ("name",)
 

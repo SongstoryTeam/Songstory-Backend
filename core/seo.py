@@ -265,3 +265,21 @@ def reading_guide_json_ld() -> str:
         },
         breadcrumbs_ld(("Головна", reverse("core:home")), ("Музика для читання", path)),
     )
+
+
+def author_description(author, books) -> str:
+    if author.bio:
+        return shorten(author.bio)
+    titles = ", ".join(f"«{book.title}»" for book in books[:DESCRIPTION_TRACK_SAMPLE])
+    return shorten(f"{author.name}: книги та музика до них. {titles}")
+
+
+def author_json_ld(author, links: list[str]) -> str:
+    person = {"@type": "Person", "name": author.name, "url": absolute_url(author.get_absolute_url())}
+    if author.photo_url:
+        person["image"] = author.photo_url
+    if author.bio:
+        person["description"] = shorten(author.bio)
+    if links:
+        person["sameAs"] = links
+    return graph(person, breadcrumbs_ld((author.name, author.get_absolute_url())))

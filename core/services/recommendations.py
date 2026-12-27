@@ -1,10 +1,12 @@
 from dataclasses import dataclass, field
 
 from django.contrib.auth.models import User
-from django.db.models import Count, Min, Q, QuerySet
+from django.db.models import Count, F, IntegerField, Min, OuterRef, Q, QuerySet, Subquery, Value
+from django.db.models.functions import Coalesce
 
 from core import limits
-from core.models import Book, Chapter, Recommendation, Track
+from core.models import Book, Chapter, Recommendation, Track, TrackLike
+from core.services import notifications
 
 
 @dataclass
@@ -14,6 +16,8 @@ class TrackGroup:
     mine: Recommendation | None = None
     by_verified_author: bool = False
     chapters: list[Chapter] = field(default_factory=list)
+    likes: int = 0
+    liked: bool = False
 
     @property
     def count(self) -> int:
@@ -32,9 +36,12 @@ class TrackPage:
 
 
 def recommend(user: User, track: Track, book: Book, chapter: Chapter | None = None, comment: str = "") -> tuple[Recommendation, bool]:
-    return Recommendation.objects.get_or_create(
+    recommendation, created = Recommendation.objects.get_or_create(
         user=user, track=track, book=book, chapter=chapter, defaults={"comment": comment.strip()}
     )
+    if created:
+        notifications.track_recommended(recommendation)
+    return recommendation, created
 
 
 def build_groups(queryset, book: Book, user) -> list[TrackGroup]:
@@ -48,9 +55,26 @@ def build_groups(queryset, book: Book, user) -> list[TrackGroup]:
             group.by_verified_author = True
         if item.chapter_id and all(chapter.pk != item.chapter_id for chapter in group.chapters):
             group.chapters.append(item.chapter)
+    add_likes(groups, book, user)
     for group in groups.values():
         group.chapters.sort(key=lambda chapter: chapter.number)
-    return sorted(groups.values(), key=lambda group: (not group.by_verified_author, -group.count))
+    return sorted(
+        groups.values(), key=lambda group: (not group.by_verified_author, -(group.count + group.likes), -group.likes)
+    )
+
+
+def track_like_states(book: Book, tracks, user) -> dict[int, tuple[int, bool]]:
+    ids = [track.pk for track in tracks]
+    likes = TrackLike.objects.filter(book=book, track_id__in=ids)
+    totals = dict(likes.values("track_id").annotate(total=Count("pk")).values_list("track_id", "total"))
+    mine = set(likes.filter(user=user).values_list("track_id", flat=True)) if user.is_authenticated else set()
+    return {track_id: (totals.get(track_id, 0), track_id in mine) for track_id in ids}
+
+
+def add_likes(groups: dict[int, TrackGroup], book: Book, user) -> None:
+    states = track_like_states(book, [group.track for group in groups.values()], user)
+    for track_id, group in groups.items():
+        group.likes, group.liked = states[track_id]
 
 
 def chapter_scope(book: Book, chapter: Chapter | None) -> QuerySet:
@@ -65,11 +89,21 @@ def book_scope(book: Book) -> tuple[QuerySet, bool]:
 
 
 def with_relations(queryset: QuerySet) -> QuerySet:
-    return queryset.select_related("track", "user", "chapter").order_by("created_at", "pk")
+    return queryset.select_related("track", "user", "chapter__book").order_by("created_at", "pk")
 
 
 def grouped_recommendations(book: Book, chapter: Chapter | None, user) -> list[TrackGroup]:
     return build_groups(with_relations(chapter_scope(book, chapter)), book, user)
+
+
+def likes_of(book: Book) -> Coalesce:
+    totals = (
+        TrackLike.objects.filter(book=book, track_id=OuterRef("track_id"))
+        .values("track_id")
+        .annotate(total=Count("pk"))
+        .values("total")
+    )
+    return Coalesce(Subquery(totals), Value(0), output_field=IntegerField())
 
 
 def ranked_tracks(scope: QuerySet, book: Book) -> QuerySet:
@@ -81,7 +115,9 @@ def ranked_tracks(scope: QuerySet, book: Book) -> QuerySet:
             author_picks=Count("pk", filter=Q(user_id=book.verified_author_id)),
             first_at=Min("created_at"),
         )
-        .order_by("-author_picks", "-total", "first_at", "track_id")
+        .annotate(likes=likes_of(book))
+        .annotate(score=F("total") + F("likes"))
+        .order_by("-author_picks", "-score", "-likes", "first_at", "track_id")
     )
 
 

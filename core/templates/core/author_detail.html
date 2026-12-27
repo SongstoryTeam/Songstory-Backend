@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ author.name }} — книги та музика до них | {{ SITE_NAME }}{% endblock %}
+{% block og_title %}{{ author.name }} — книги та музика до них{% endblock %}
+{% block og_image %}{% if author.photo_url %}{{ author.photo_url }}{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block meta_robots %}{% if indexable %}index, follow, max-image-preview:large{% else %}noindex, follow{% endif %}{% endblock %}
+{% block structured_data %}
+    <script type="application/ld+json">{{ structured_data|safe }}</script>
+{% endblock %}
+
+{% block content %}
+    <div class="content-pad">
+        <header class="profile-header profile-header--public">
+            {% if author.photo_url %}
+                <img class="author-photo" src="{{ author.photo_url }}" alt="Фото: {{ author.name }}" referrerpolicy="no-referrer" data-cover>
+            {% endif %}
+            <div class="profile-header__body">
+                <p class="eyebrow">Письменник</p>
+                <h1 class="page-title">{{ author.name }}</h1>
+                {% if links %}
+                    <ul class="social-links">
+                        {% for kind, url in links %}
+                            <li><a href="{{ url }}" target="_blank" rel="noopener noreferrer nofollow me">
+                                <i data-lucide="{{ kind.icon }}" size="15" aria-hidden="true"></i> {{ kind.label }}
+                            </a></li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+            <div class="header-actions">
+                {% url 'core:follow_author' author.slug as follow_url %}
+                {% include 'includes/_follow_button.html' %}
+                {% if can_edit %}
+                    <a href="{% url 'core:author_edit' author.slug %}" class="btn btn-ghost">
+                        <i data-lucide="pencil-line" size="16" aria-hidden="true"></i> Редагувати
+                    </a>
+                {% endif %}
+            </div>
+        </header>
+
+        {% if author.bio %}
+            <section class="mt-24" aria-labelledby="author-bio">
+                <h2 class="section-title" id="author-bio">Біографія</h2>
+                <div class="author-bio">{{ author.bio|linebreaks }}</div>
+            </section>
+        {% endif %}
+
+        {% if soundtrack %}
+            <section class="mt-32" aria-labelledby="author-soundtrack">
+                <h2 class="section-title" id="author-soundtrack">Саундтрек від автора</h2>
+                {% for section in soundtrack %}
+                    <div class="mt-24" data-queue-scope>
+                        <div class="section-head">
+                            <h3 class="section-title"><a href="{{ section.book.get_absolute_url }}">{{ section.book.title }}</a></h3>
+                            {% url 'core:book_queue' section.book.slug as book_queue_url %}
+                            <button type="button" class="btn btn-accent btn-sm"
+                                    data-queue-url="{{ book_queue_url }}?by={{ section.book.verified_author.username|urlencode }}">
+                                <i data-lucide="play" size="14" aria-hidden="true"></i> Слухати все
+                            </button>
+                        </div>
+                        {% for group in section.groups %}
+                            {% include 'includes/_track_card.html' with group=group book=section.book chapter=None readonly=True hide_count=True %}
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+            </section>
+        {% endif %}
+
+        <section class="mt-32" aria-labelledby="author-books">
+            <h2 class="section-title" id="author-books">Книги</h2>
+            {% if books %}
+                <div class="books-grid">
+                    {% for book in books %}
+                        {% include 'includes/_book_card.html' with book=book show_count=True %}
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-muted text-sm">Книг поки що немає.</p>
+            {% endif %}
+        </section>
+    </div>
+{% endblock %}

@@ -25,7 +25,7 @@ DEVELOPER_NAME = env_value("DEVELOPER_NAME", "Іван Амброзяк")
 DEVELOPER_ROLE = env_value("DEVELOPER_ROLE", "Backend-розробник")
 DEVELOPER_URL = env_value("DEVELOPER_URL", "https://www.ivasx.pp.ua/uk/")
 DEVELOPER_PROFILES = [url.strip() for url in env.list("DEVELOPER_PROFILES", default=[]) if url.strip()]
-LEGAL_UPDATED = "21 грудня 2026"
+LEGAL_UPDATED = "27 грудня 2026"
 SITE_ID = 1
 
 INSTALLED_APPS = [
@@ -73,6 +73,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "core.context_processors.site",
+                "core.context_processors.notifications",
                 "staffpanel.context_processors.staff",
             ],
         },
@@ -130,6 +131,9 @@ RATE_LIMITS = {
     "avatar": "10/m",
     "suggestion_withdraw": "30/h",
     "staff_action": "120/m",
+    "like": "60/m",
+    "follow": "30/m",
+    "author_edit": "20/h",
 }
 
 AUTH_PASSWORD_VALIDATORS = [
@@ -227,6 +231,10 @@ BULK_CHAPTERS_MAX = 100
 PENDING_BOOKS_LIMIT = 5
 PENDING_SUGGESTIONS_LIMIT = 10
 COMMENT_MAX_LENGTH = 2000
+READER_BOOKS_PAGE_SIZE = 8
+NOTIFICATIONS_PAGE_SIZE = 20
+NOTIFICATION_BADGE_CAP = 99
+NOTIFICATION_BADGE_CACHE_TTL = 30
 
 STAFF_PANEL_PREFIX = env_value("STAFF_PANEL_PREFIX", "panel")
 STAFF_PAGE_SIZE = 25

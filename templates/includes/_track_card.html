@@ -10,10 +10,12 @@
             <div class="track-card__title">{{ group.track.title }}</div>
             {% if group.track.artist %}<div class="track-card__artist">{{ group.track.artist }}</div>{% endif %}
             <div class="track-card__meta">
-                <span class="track-card__count">
-                    <i data-lucide="users" size="12" aria-hidden="true"></i>
-                    {{ group.count }} {{ group.count|uk_plural:"рекомендація,рекомендації,рекомендацій" }}
-                </span>
+                {% if not hide_count %}
+                    <span class="track-card__count">
+                        <i data-lucide="users" size="12" aria-hidden="true"></i>
+                        {{ group.count }} {{ group.count|uk_plural:"рекомендація,рекомендації,рекомендацій" }}
+                    </span>
+                {% endif %}
                 {% if group.by_verified_author %}
                     <span class="verified-badge"><i data-lucide="badge-check" aria-hidden="true"></i> Радить автор</span>
                 {% endif %}
@@ -32,6 +34,9 @@
                 </ul>
             {% endif %}
         </div>
+        {% url 'core:like_track' book.slug group.track.pk as like_url %}
+        {% if chapter %}{% url 'core:chapter_detail' book.slug chapter.number as next_url %}{% else %}{% url 'core:book_detail' book.slug as next_url %}{% endif %}
+        {% include 'includes/_like_button.html' with likes=group.likes liked=group.liked locked=False %}
         {% if user.is_authenticated and not readonly %}
             <div class="track-card__actions">
                 {% if group.mine %}
@@ -69,7 +74,7 @@
         {% if notes %}
             <ul class="track-card__notes">
                 {% for item in notes|slice:":3" %}
-                    <li><strong>{{ item.user.username }}:</strong> {{ item.comment }}</li>
+                    <li><strong><a href="{% url 'core:reader_detail' item.user.username %}">{{ item.user.username }}</a>:</strong> {{ item.comment }}</li>
                 {% endfor %}
             </ul>
         {% endif %}

@@ -70,6 +70,8 @@ class Author(models.Model):
     name = models.CharField("Ім'я", max_length=limits.TEXT_MAX_LENGTH, unique=True)
     slug = models.SlugField(unique=True, blank=True)
     name_key = models.CharField(max_length=limits.TEXT_MAX_LENGTH, editable=False, default="", db_index=True)
+    photo_url = models.URLField("Фото", max_length=limits.URL_MAX_LENGTH, blank=True)
+    bio = models.TextField("Біографія", blank=True, max_length=limits.AUTHOR_BIO_MAX_LENGTH)
 
     class Meta:
         ordering = ["name"]
@@ -78,6 +80,14 @@ class Author(models.Model):
 
     def __str__(self) -> str:
         return self.name
+
+    def get_absolute_url(self) -> str:
+        return reverse("core:author_detail", kwargs={"slug": self.slug}) if self.slug else ""
+
+    def can_edit(self, user) -> bool:
+        if not user.is_authenticated:
+            return False
+        return user.is_staff or self.books.filter(verified_author=user).exists()
 
     def save(self, *args, **kwargs) -> None:
         self.name = clean_person_name(self.name)

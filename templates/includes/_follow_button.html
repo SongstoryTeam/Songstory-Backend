@@ -1,0 +1,17 @@
+{% if user.is_authenticated %}
+    <form method="post" action="{{ follow_url }}" class="toggle-form" data-toggle data-no-busy>
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button type="submit" class="btn btn-ghost follow-button{% if follow.active %} is-active{% endif %}"
+                aria-pressed="{{ follow.active|yesno:'true,false' }}">
+            <i data-lucide="bell" size="16" aria-hidden="true"></i>
+            <span class="follow-button__off">Стежити</span>
+            <span class="follow-button__on">Ви стежите</span>
+            <span class="follow-button__count" data-toggle-count>{{ follow.count }}</span>
+        </button>
+    </form>
+{% else %}
+    <a href="{% url 'login' %}?next={{ request.path|urlencode }}" class="btn btn-ghost">
+        <i data-lucide="bell" size="16" aria-hidden="true"></i> Стежити
+    </a>
+{% endif %}

@@ -214,7 +214,8 @@
             togglePlayback();
             return;
         }
-        const source = document.querySelector('[data-queue-url]')?.dataset.queueUrl;
+        const scope = button.closest('[data-queue-scope]') ?? document;
+        const source = scope.querySelector('[data-queue-url]')?.dataset.queueUrl;
         if (!source) return;
         const index = state?.source === source
             ? state.tracks.findIndex((track) => String(track.id) === trackId)

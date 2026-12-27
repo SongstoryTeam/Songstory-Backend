@@ -26,6 +26,11 @@
         if (messages) main.before(messages);
     }
 
+    function swapTopbarActions(page) {
+        const fresh = page.querySelector('.topbar__actions');
+        if (fresh) document.querySelector('.topbar__actions')?.replaceWith(fresh);
+    }
+
     function syncNavigation(page) {
         const fresh = new Map(
             [...page.querySelectorAll('[data-sidebar] a[href]')].map((link) => [link.getAttribute('href'), link]),
@@ -42,6 +47,7 @@
     function show(page, url, scrollY) {
         document.title = page.title;
         swapMessages(page);
+        swapTopbarActions(page);
         syncNavigation(page);
         main.replaceChildren(...page.getElementById('main-content').childNodes);
         document.dispatchEvent(new CustomEvent('page:load'));

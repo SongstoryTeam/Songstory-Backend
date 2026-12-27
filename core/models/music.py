@@ -1,7 +1,7 @@
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 from django.db import models
-from django.db.models import Q
+from django.db.models import Count, Q
 from django.urls import reverse
 
 from core import limits
@@ -99,6 +99,14 @@ class Recommendation(models.Model):
             raise ValidationError("Розділ не належить до цієї книги.")
 
 
+class PlaylistQuerySet(models.QuerySet):
+    def ranked(self) -> "PlaylistQuerySet":
+        return self.annotate(
+            tracks_total=Count("items", distinct=True),
+            likes_total=Count("likes", distinct=True),
+        ).order_by("-likes_total", "-created_at", "-pk")
+
+
 class Playlist(models.Model):
     book = models.ForeignKey(Book, on_delete=models.CASCADE, related_name="playlists")
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="playlists")
@@ -106,6 +114,8 @@ class Playlist(models.Model):
     description = models.TextField("Опис", blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     tracks = models.ManyToManyField(Track, through="PlaylistItem", related_name="playlists")
+
+    objects = PlaylistQuerySet.as_manager()
 
     class Meta:
         ordering = ["-created_at", "-pk"]

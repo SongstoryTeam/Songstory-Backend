@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ reader.username }} — плейлисти й рекомендації | {{ SITE_NAME }}{% endblock %}
+{% block meta_robots %}noindex, follow{% endblock %}
+
+{% block content %}
+    <div class="content-pad">
+        <header class="profile-header profile-header--public">
+            {% include 'includes/_avatar.html' with person=reader size='lg' %}
+            <div class="profile-header__body">
+                <h1 class="page-title">{{ reader.username }}</h1>
+                {% if reader.profile.is_verified_author %}
+                    <span class="verified-badge"><i data-lucide="badge-check" aria-hidden="true"></i> Підтверджений автор</span>
+                {% endif %}
+                {% if reader.profile.bio %}<p class="profile-header__bio">{{ reader.profile.bio|linebreaksbr }}</p>{% endif %}
+            </div>
+            <div class="header-actions">
+                {% if is_self %}
+                    <a href="{% url 'core:profile' %}" class="btn btn-ghost">
+                        <i data-lucide="pencil-line" size="16" aria-hidden="true"></i> Мій профіль
+                    </a>
+                {% else %}
+                    {% url 'core:follow_reader' reader.username as follow_url %}
+                    {% include 'includes/_follow_button.html' %}
+                {% endif %}
+            </div>
+        </header>
+
+        {% if authored_books %}
+            <section class="mt-32" aria-labelledby="reader-books">
+                <h2 class="section-title" id="reader-books">Книги автора</h2>
+                {% for book in authored_books %}
+                    <a href="{% if book.author %}{{ book.author.get_absolute_url }}{% else %}{{ book.get_absolute_url }}{% endif %}" class="list-row">
+                        <i data-lucide="book-open" size="18" aria-hidden="true"></i>
+                        <span class="list-row__title">{{ book.title }}</span>
+                        {% if book.author %}<span class="list-row__meta">{{ book.author.name }}</span>{% endif %}
+                    </a>
+                {% endfor %}
+            </section>
+        {% endif %}
+
+        <section class="mt-32" aria-labelledby="reader-playlists">
+            <h2 class="section-title" id="reader-playlists">Плейлисти</h2>
+            {% for playlist in playlists %}
+                <a href="{{ playlist.get_absolute_url }}" class="list-row">
+                    <i data-lucide="list-music" size="18" aria-hidden="true"></i>
+                    <span class="list-row__title">{{ playlist.title }} <span class="text-muted">· {{ playlist.book.title }}</span></span>
+                    <span class="list-row__meta"><i data-lucide="heart" size="13" aria-hidden="true"></i> {{ playlist.likes_total }}</span>
+                </a>
+            {% empty %}
+                <p class="text-muted text-sm">Плейлистів ще немає.</p>
+            {% endfor %}
+        </section>
+
+        <section class="mt-32" id="recommendations" aria-labelledby="reader-recommendations">
+            <h2 class="section-title" id="reader-recommendations">Рекомендації</h2>
+            {% for section in sections %}
+                <div class="mt-24" data-queue-scope>
+                    <div class="section-head">
+                        <h3 class="section-title"><a href="{{ section.book.get_absolute_url }}">{{ section.book.title }}</a></h3>
+                        {% url 'core:book_queue' section.book.slug as book_queue_url %}
+                        <button type="button" class="btn btn-accent btn-sm" data-queue-url="{{ book_queue_url }}?by={{ reader.username|urlencode }}">
+                            <i data-lucide="play" size="14" aria-hidden="true"></i> Слухати все
+                        </button>
+                    </div>
+                    {% for group in section.groups %}
+                        {% include 'includes/_track_card.html' with group=group book=section.book chapter=None readonly=True hide_count=True %}
+                    {% endfor %}
+                </div>
+            {% empty %}
+                <p class="text-muted text-sm">Рекомендацій ще немає.</p>
+            {% endfor %}
+            {% include 'includes/_pagination.html' with anchor='recommendations' %}
+        </section>
+    </div>
+{% endblock %}

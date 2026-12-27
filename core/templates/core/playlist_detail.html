@@ -16,7 +16,7 @@
         </nav>
 
         <header class="chapter-header">
-            <p class="eyebrow">Плейлист · {{ playlist.user.username }}</p>
+            <p class="eyebrow">Плейлист · <a href="{% url 'core:reader_detail' playlist.user.username %}">{{ playlist.user.username }}</a></p>
             <h1 class="page-title">{{ playlist.title }}</h1>
             {% if playlist.description %}<p class="text-muted">{{ playlist.description }}</p>{% endif %}
             {% if items %}
@@ -25,6 +25,10 @@
                     {% include 'includes/_queue_button.html' %}
                 </div>
             {% endif %}
+            <div class="header-actions mt-16">
+                {% url 'core:like_playlist' playlist.pk as like_url %}
+                {% include 'includes/_like_button.html' with likes=likes_total liked=liked locked=is_own next_url=request.path %}
+            </div>
             {% if book.is_approved %}
                 <div class="mt-16">{% include 'includes/_share_button.html' with share_title=playlist.title %}</div>
             {% endif %}
@@ -54,6 +58,8 @@
                             <div class="track-card__title">{{ item.track.title }}</div>
                             {% if item.track.artist %}<div class="track-card__artist">{{ item.track.artist }}</div>{% endif %}
                         </div>
+                        {% url 'core:like_track' book.slug item.track.pk as like_url %}
+                        {% include 'includes/_like_button.html' with likes=item.likes liked=item.liked locked=False next_url=request.path %}
                         {% if can_manage %}
                             <form method="post" action="{% url 'core:playlist_remove_item' playlist.pk item.pk %}" data-no-busy>
                                 {% csrf_token %}

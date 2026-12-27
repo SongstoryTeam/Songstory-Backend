@@ -6,6 +6,7 @@ from django.db.models import Count
 
 from core import limits
 from core.models import Author, Book
+from core.services.authors import merge_profile
 from core.services.normalize import clean_person_name
 from core.text import name_key, search_form
 
@@ -27,6 +28,7 @@ def _merge_authors(report: CatalogReport) -> None:
         keeper, *duplicates = authors
         for duplicate in duplicates:
             Book.objects.filter(author=duplicate).update(author=keeper)
+            merge_profile(keeper, duplicate)
             duplicate.delete()
             report.authors_merged += 1
         cleaned = clean_person_name(keeper.name)

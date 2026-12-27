@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+
+{% block title %}Редагування сторінки — {{ author.name }} | {{ SITE_NAME }}{% endblock %}
+{% block meta_robots %}noindex, nofollow{% endblock %}
+
+{% block content %}
+    <div class="content-pad">
+        <nav class="breadcrumbs" aria-label="Навігація">
+            <a href="{{ author.get_absolute_url }}">{{ author.name }}</a>
+            <span aria-hidden="true">/</span>
+            <span>Редагування</span>
+        </nav>
+        <section class="form-box form-box--narrow">
+            <h1 class="page-title">Сторінка письменника</h1>
+            <form method="post" novalidate>
+                {% csrf_token %}
+                {% for field in form %}
+                    <div class="form-group">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.help_text %}<p class="text-muted text-xs">{{ field.help_text }}</p>{% endif %}
+                        {% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+                    </div>
+                {% endfor %}
+                <button type="submit" class="btn btn-accent">Зберегти</button>
+            </form>
+        </section>
+    </div>
+{% endblock %}

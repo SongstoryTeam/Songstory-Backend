@@ -1,0 +1,19 @@
+{% if user.is_authenticated and not locked %}
+    <form method="post" action="{{ like_url }}" class="toggle-form" data-toggle data-no-busy>
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next_url }}">
+        <button type="submit" class="like-button{% if liked %} is-active{% endif %}" aria-pressed="{{ liked|yesno:'true,false' }}"
+                aria-label="Подобається">
+            <i data-lucide="heart" size="15" aria-hidden="true"></i>
+            <span data-toggle-count>{{ likes }}</span>
+        </button>
+    </form>
+{% elif locked %}
+    <span class="like-button like-button--static" title="Вподобання">
+        <i data-lucide="heart" size="15" aria-hidden="true"></i> {{ likes }}
+    </span>
+{% else %}
+    <a href="{% url 'login' %}?next={{ next_url|urlencode }}" class="like-button" aria-label="Увійдіть, щоб уподобати">
+        <i data-lucide="heart" size="15" aria-hidden="true"></i> {{ likes }}
+    </a>
+{% endif %}

@@ -1,7 +1,22 @@
 from django.urls import path
 
 from core.feeds import LatestMusicFeed
-from core.views import accounts, books, catalog, comments, music, pages, playlists, preferences, queue, suggestions, verification
+from core.views import (
+    accounts,
+    books,
+    catalog,
+    comments,
+    music,
+    notifications,
+    pages,
+    people,
+    playlists,
+    preferences,
+    queue,
+    reactions,
+    suggestions,
+    verification,
+)
 
 app_name = "core"
 
@@ -38,6 +53,15 @@ urlpatterns = [
     path("playlist/<int:pk>/delete/", playlists.playlist_delete, name="playlist_delete"),
     path("comments/add/", comments.add_comment, name="add_comment"),
     path("comments/<int:pk>/delete/", comments.delete_comment, name="delete_comment"),
+    path("author/<slug:slug>/", people.author_detail, name="author_detail"),
+    path("author/<slug:slug>/edit/", people.author_edit, name="author_edit"),
+    path("author/<slug:slug>/follow/", reactions.follow_author, name="follow_author"),
+    path("user/<str:username>/", people.reader_detail, name="reader_detail"),
+    path("user/<str:username>/follow/", reactions.follow_reader, name="follow_reader"),
+    path("book/<slug:slug>/follow/", reactions.follow_book, name="follow_book"),
+    path("book/<slug:slug>/tracks/<int:track_id>/like/", reactions.like_track, name="like_track"),
+    path("playlist/<int:pk>/like/", reactions.like_playlist, name="like_playlist"),
+    path("notifications/", notifications.notification_list, name="notifications"),
     path("profile/", accounts.profile, name="profile"),
     path("settings/", preferences.settings_page, name="settings"),
     path("settings/accent/", preferences.update_accent, name="accent_update"),

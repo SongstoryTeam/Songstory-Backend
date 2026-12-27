@@ -10,7 +10,8 @@ from core import seo
 from core.forms import CommentForm, PlaylistForm, PlaylistTrackForm
 from core.models import Playlist, PlaylistItem
 from core.ratelimits import rate_limited
-from core.services.recommendations import book_tracks
+from core.services import notifications as notification_service
+from core.services.recommendations import book_tracks, track_like_states
 from core.views.books import get_visible_book, threaded_comments
 
 
@@ -42,6 +43,8 @@ def playlist_create(request, slug: str):
                     for index, track in enumerate(track for track in pool if track.pk in selected)
                 ]
             )
+        if selected:
+            notification_service.playlist_created(playlist)
         messages.success(request, "Плейлист створено.")
         return redirect(playlist)
     return render(request, "core/playlist_create.html", {"book": book, "form": form, "has_pool": pool.exists()})
@@ -53,6 +56,9 @@ def playlist_detail(request, pk: int):
         raise Http404
     items = list(playlist.items.select_related("track"))
     tracks = [item.track for item in items]
+    likes = track_like_states(playlist.book, tracks, request.user)
+    for item in items:
+        item.likes, item.liked = likes[item.track_id]
     can_manage = playlist.can_manage(request.user)
     add_form = None
     if can_manage:
@@ -69,6 +75,9 @@ def playlist_detail(request, pk: int):
             "indexable": playlist.book.is_approved and bool(items),
             "structured_data": seo.playlist_json_ld(playlist, tracks),
             "can_manage": can_manage,
+            "likes_total": playlist.likes.count(),
+            "liked": request.user.is_authenticated and playlist.likes.filter(user=request.user).exists(),
+            "is_own": request.user.pk == playlist.user_id,
             "add_form": add_form,
             "comments": threaded_comments(playlist=playlist),
             "comment_form": CommentForm(),

@@ -56,6 +56,6 @@ def profile(request):
             "form": form,
             "recommendations": recommendations,
             "playlists": playlists,
-            "authored_books": request.user.authored_books.all(),
+            "authored_books": request.user.authored_books.select_related("author"),
         },
     )

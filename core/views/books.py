@@ -16,6 +16,7 @@ from core.ratelimits import IP, rate_limited
 from core import seo
 from core.services import books as book_service
 from core.services import catalog as catalog_service
+from core.services import reactions
 from core.services import suggestions as suggestion_service
 from core.services.book_search import get_external_book
 from core.services.normalize import clean_person_name, clean_title
@@ -68,7 +69,7 @@ def book_detail(request, slug: str):
         suggestion_service.preview(book, suggestion)
     chapters = book.chapters.annotate(tracks_total=Count("recommendations__track", distinct=True))
     scope, groups_from_chapters = book_scope(book)
-    playlists = book.playlists.select_related("user").annotate(tracks_total=Count("items"))
+    playlists = book.playlists.select_related("user").ranked()
     page = first_page(scope, book, request.user)
     tracks_total = book_tracks(book).count()
     sample_tracks = [group.track for group in page.groups]
@@ -84,6 +85,7 @@ def book_detail(request, slug: str):
             "meta_description": seo.book_description(book, tracks_total, sample_tracks),
             "indexable": book.is_approved and tracks_total > 0,
             "playlists": playlists,
+            "follow": reactions.follow_state(request.user, book=book),
             "related_books": catalog_service.related_books(request.user, book, settings.RELATED_BOOKS_SIZE),
             "comments": threaded_comments(book=book),
             "comment_form": CommentForm(),

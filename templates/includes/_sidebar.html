@@ -5,6 +5,7 @@
 {% url 'core:profile' as profile_url %}
 {% url 'core:my_suggestions' as suggestions_url %}
 {% url 'core:settings' as settings_url %}
+{% url 'core:notifications' as notifications_url %}
 {% nav_active 'core:profile' as profile_active %}
 
 <div class="sidebar-scrim" data-sidebar-close aria-hidden="true"></div>
@@ -28,6 +29,7 @@
             {% include 'includes/_sidebar_item.html' with href=profile_url fragment='recommendations' icon='disc-3' label='Мої рекомендації' %}
             {% include 'includes/_sidebar_item.html' with href=profile_url fragment='playlists' icon='list-music' label='Мої плейлисти' %}
             {% include 'includes/_sidebar_item.html' with url_name='core:my_suggestions' href=suggestions_url icon='pencil-line' label='Мої пропозиції' %}
+            {% include 'includes/_sidebar_item.html' with url_name='core:notifications' href=notifications_url icon='bell' label='Сповіщення' %}
         {% endif %}
 
         {% if staff_nav %}

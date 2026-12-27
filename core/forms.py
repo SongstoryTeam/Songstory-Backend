@@ -23,6 +23,7 @@ from .services.normalize import (
     clean_title,
 )
 from .services.music_links import parse_link
+from .services.social_links import LINK_KINDS, clean_link
 
 
 USERNAME_MIN_LENGTH = 3
@@ -147,7 +148,12 @@ class SignUpForm(StyledFormMixin, UserCreationForm):
 
 
 class ProfileForm(StyledFormMixin, forms.ModelForm):
-    bio = forms.CharField(label="Про себе", required=False, widget=forms.Textarea(attrs={"rows": TEXTAREA_ROWS_DEFAULT}))
+    bio = forms.CharField(
+        label="Про себе",
+        required=False,
+        help_text="Цей текст видно всім на вашій публічній сторінці.",
+        widget=forms.Textarea(attrs={"rows": TEXTAREA_ROWS_DEFAULT}),
+    )
 
     class Meta:
         model = User
@@ -530,3 +536,61 @@ class AuthorVerificationForm(StyledFormMixin, forms.ModelForm):
             "additional_notes": forms.Textarea(attrs={"rows": TEXTAREA_ROWS_DEFAULT}),
             "publisher_url": forms.URLInput(attrs={"placeholder": "https://publisher.com/book/…"}),
         }
+
+
+class AuthorProfileForm(StyledFormMixin, forms.Form):
+    LINK_PREFIX = "link_"
+
+    photo_url = forms.URLField(
+        label="Посилання на фото",
+        required=False,
+        max_length=limits.URL_MAX_LENGTH,
+        help_text="Пряме https-посилання на фото.",
+        widget=forms.URLInput(attrs={"placeholder": "https://…", "autocomplete": "off"}),
+    )
+    bio = forms.CharField(
+        label="Біографія",
+        required=False,
+        max_length=limits.AUTHOR_BIO_MAX_LENGTH,
+        widget=forms.Textarea(attrs={"rows": TEXTAREA_ROWS_LONG}),
+    )
+
+    def __init__(self, *args, author, **kwargs):
+        urls = dict(author.links.values_list("kind", "url"))
+        kwargs["initial"] = {
+            "photo_url": author.photo_url,
+            "bio": author.bio,
+            **{f"{self.LINK_PREFIX}{code}": url for code, url in urls.items()},
+        }
+        super().__init__(*args, **kwargs)
+        self.author = author
+        for kind in LINK_KINDS:
+            self.fields[f"{self.LINK_PREFIX}{kind.code}"] = forms.CharField(
+                label=kind.label,
+                required=False,
+                max_length=limits.URL_MAX_LENGTH,
+                widget=forms.URLInput(attrs={"placeholder": kind.placeholder, "class": "form-input"}),
+            )
+
+    def clean_photo_url(self) -> str:
+        url = self.cleaned_data["photo_url"]
+        if not url or url == self.author.photo_url:
+            return url
+        try:
+            return validate_avatar_url(url)
+        except AvatarRejected as rejection:
+            raise forms.ValidationError(str(rejection)) from None
+
+    def clean(self):
+        cleaned = super().clean()
+        for kind in LINK_KINDS:
+            name = f"{self.LINK_PREFIX}{kind.code}"
+            raw = cleaned.get(name, "")
+            if raw:
+                cleaned[name] = clean_link(kind, raw)
+                if not cleaned[name]:
+                    self.add_error(name, f"Потрібне https-посилання на {kind.label}." if kind.hosts else "Потрібне https-посилання.")
+        return cleaned
+
+    def links(self) -> dict[str, str]:
+        return {kind.code: self.cleaned_data[f"{self.LINK_PREFIX}{kind.code}"] for kind in LINK_KINDS}

@@ -2,7 +2,7 @@ from django.contrib.sitemaps import Sitemap
 from django.db.models import Max
 from django.urls import reverse
 
-from .models import Book, Chapter, Genre, Playlist
+from .models import Author, Book, Chapter, Genre, Playlist
 
 # Google ігнорує priority та changefreq, тому віддаємо тільки те, що він справді використовує: адреси й lastmod.
 # У карту потрапляють лише сторінки, на яких є що слухати: порожні сторінки мають noindex і шкодять якості сайту.
@@ -64,3 +64,15 @@ class PlaylistSitemap(Sitemap):
 
     def lastmod(self, obj):
         return obj.created_at
+
+
+class AuthorSitemap(Sitemap):
+    def items(self):
+        return (
+            Author.objects.filter(books__is_approved=True, books__recommendations__isnull=False)
+            .annotate(updated=Max("books__recommendations__created_at"))
+            .order_by("slug")
+        )
+
+    def lastmod(self, obj):
+        return obj.updated

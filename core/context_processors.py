@@ -1,6 +1,8 @@
 from django.conf import settings
+from django.utils.functional import SimpleLazyObject
 from django.utils.text import slugify
 
+from core.services import notifications as notification_service
 from core.services.music_links import player_apis
 
 
@@ -36,4 +38,13 @@ def site(request) -> dict:
         "PLAYER_APIS": player_apis(),
         "PLAYER_SAVE_INTERVAL_MS": settings.PLAYER_SAVE_INTERVAL_MS,
         "BUSY_SUBMIT_LABEL": settings.BUSY_SUBMIT_LABEL,
+    }
+
+
+def notifications(request) -> dict:
+    if not request.user.is_authenticated:
+        return {}
+    return {
+        "unread_notifications": SimpleLazyObject(lambda: notification_service.unread_count(request.user)),
+        "NOTIFICATION_BADGE_CAP": settings.NOTIFICATION_BADGE_CAP,
     }

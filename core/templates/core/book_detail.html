@@ -49,7 +49,7 @@
                 {% if book.genre.slug %}<a class="tag" href="{{ book.genre.get_absolute_url }}">{{ book.genre.name }}</a>{% elif book.genre %}<span class="tag">{{ book.genre.name }}</span>{% endif %}
                 <h1 class="book-hero__title">{{ book.title }}</h1>
                 <p class="book-hero__author">
-                    {{ book.author.name|default:"Автор невідомий" }}
+                    {% if book.author.slug %}<a href="{{ book.author.get_absolute_url }}">{{ book.author.name }}</a>{% else %}{{ book.author.name|default:"Автор невідомий" }}{% endif %}
                     {% if book.verified_author %}
                         <span class="verified-badge" title="Авторство підтверджено"><i data-lucide="badge-check" aria-hidden="true"></i> Підтверджений автор</span>
                     {% endif %}
@@ -80,7 +80,11 @@
                     {% else %}
                         <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-ghost">Увійдіть, щоб радити музику</a>
                     {% endif %}
-                    {% if book.is_approved %}{% include 'includes/_share_button.html' with share_title=book.title %}{% endif %}
+                    {% if book.is_approved %}
+                        {% url 'core:follow_book' book.slug as follow_url %}
+                        {% include 'includes/_follow_button.html' %}
+                        {% include 'includes/_share_button.html' with share_title=book.title %}
+                    {% endif %}
                 </div>
                 {% if book.description %}<p class="book-hero__description">{{ book.description|truncatechars:600 }}</p>{% endif %}
             </div>
@@ -104,7 +108,7 @@
                 <a href="{{ playlist.get_absolute_url }}" class="list-row">
                     <i data-lucide="list-music" size="18" aria-hidden="true"></i>
                     <span class="list-row__title">{{ playlist.title }}</span>
-                    <span class="list-row__meta">{{ playlist.tracks_total }} {{ playlist.tracks_total|uk_plural:"трек,треки,треків" }} · {{ playlist.user.username }}</span>
+                    <span class="list-row__meta">{{ playlist.tracks_total }} {{ playlist.tracks_total|uk_plural:"трек,треки,треків" }} · {{ playlist.user.username }} · <i data-lucide="heart" size="13" aria-label="Вподобання"></i> {{ playlist.likes_total }}</span>
                 </a>
             {% empty %}
                 <p class="text-muted text-sm">Плейлистів ще немає.</p>

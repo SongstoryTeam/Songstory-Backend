@@ -26,7 +26,7 @@
                   data-url="{{ chapter.get_absolute_url }}"></span>
             <p class="eyebrow">Розділ {{ chapter.number }}</p>
             <h1 class="page-title">{{ chapter.display_title }}</h1>
-            <p class="text-muted">{{ book.title }}{% if book.author %} · {{ book.author.name }}{% endif %}</p>
+            <p class="text-muted">{{ book.title }}{% if book.author %} · <a href="{{ book.author.get_absolute_url }}">{{ book.author.name }}</a>{% endif %}</p>
             {% if book.is_approved %}
                 <div class="mt-16">{% include 'includes/_share_button.html' with share_title=chapter.display_title %}</div>
             {% endif %}
