@@ -62,6 +62,7 @@ urlpatterns = [
     path("book/<slug:slug>/tracks/<int:track_id>/like/", reactions.like_track, name="like_track"),
     path("playlist/<int:pk>/like/", reactions.like_playlist, name="like_playlist"),
     path("notifications/", notifications.notification_list, name="notifications"),
+    path("notifications/panel/", notifications.notification_panel, name="notification_panel"),
     path("profile/", accounts.profile, name="profile"),
     path("settings/", preferences.settings_page, name="settings"),
     path("settings/accent/", preferences.update_accent, name="accent_update"),

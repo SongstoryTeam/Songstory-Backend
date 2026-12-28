@@ -1,0 +1,7 @@
+<div data-unread="{{ unread }}">
+    {% for item in items %}
+        {% include 'includes/_notification_item.html' %}
+    {% empty %}
+        <p class="notifications-popover__state">Поки що тихо. Стежте за книгами й людьми, щоб не пропускати нову музику.</p>
+    {% endfor %}
+</div>

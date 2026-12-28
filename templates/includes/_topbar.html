@@ -7,7 +7,7 @@
           autocomplete="off" data-site-search data-suggest-url="{% url 'core:search_suggest' %}"
           data-min-length="{{ SEARCH_SUGGEST_MIN_LENGTH }}" data-debounce-ms="{{ SEARCH_SUGGEST_DEBOUNCE_MS }}">
         <i data-lucide="search" size="16" aria-hidden="true"></i>
-        <input type="text" name="q" placeholder="Пошук книг або авторів…" maxlength="100"
+        <input type="text" name="q" placeholder="Пошук книг і людей…" maxlength="100"
                value="{% if request.resolver_match.url_name == 'search' %}{{ request.GET.q }}{% endif %}"
                autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-haspopup="listbox"
                aria-controls="site-search-listbox" aria-autocomplete="list" data-site-search-input>
@@ -26,13 +26,23 @@
             {% if staff_nav %}
                 {% include 'staffpanel/_topbar_entry.html' %}
             {% endif %}
-            <a href="{% url 'core:notifications' %}" class="topbar__button topbar__bell"
-               aria-label="Сповіщення{% if unread_notifications %}: {{ unread_notifications }} нових{% endif %}">
-                <i data-lucide="bell" size="20" aria-hidden="true"></i>
-                {% if unread_notifications %}
-                    <span class="topbar__bell-badge" aria-hidden="true">{% if unread_notifications > NOTIFICATION_BADGE_CAP %}{{ NOTIFICATION_BADGE_CAP }}+{% else %}{{ unread_notifications }}{% endif %}</span>
-                {% endif %}
-            </a>
+            <div data-notifications data-url="{% url 'core:notification_panel' %}" data-label="Сповіщення"
+                 data-badge-cap="{{ NOTIFICATION_BADGE_CAP }}" data-error="Не вдалося завантажити сповіщення."
+                 data-loading="Завантаження…">
+                <button type="button" class="topbar__button topbar__bell" aria-haspopup="dialog" aria-expanded="false"
+                        aria-controls="notifications-popover" data-notifications-toggle
+                        aria-label="Сповіщення{% if unread_notifications %}: {{ unread_notifications }} нових{% endif %}">
+                    <i data-lucide="bell" size="20" aria-hidden="true"></i>
+                    <span class="topbar__bell-badge" aria-hidden="true" data-notifications-badge{% if not unread_notifications %} hidden{% endif %}>{% if unread_notifications > NOTIFICATION_BADGE_CAP %}{{ NOTIFICATION_BADGE_CAP }}+{% else %}{{ unread_notifications }}{% endif %}</span>
+                </button>
+                <div class="notifications-popover" id="notifications-popover" role="dialog" aria-label="Сповіщення"
+                     tabindex="-1" hidden data-notifications-panel>
+                    {% csrf_token %}
+                    <p class="notifications-popover__title">Сповіщення</p>
+                    <div class="notifications-popover__list" aria-live="polite" data-notifications-list></div>
+                    <a href="{% url 'core:notifications' %}" class="notifications-popover__all">Усі сповіщення</a>
+                </div>
+            </div>
             <a href="{% url 'core:create_book' %}" class="btn btn-accent btn-sm">
                 <i data-lucide="plus" size="16" aria-hidden="true"></i>
                 <span class="topbar__action-label">Додати книгу</span>

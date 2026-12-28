@@ -50,6 +50,22 @@ window.Songstory.searchRenderer = (() => {
         return listItem(link);
     }
 
+    function personItem(person, index) {
+        const link = option(element('a', 'site-search__item'), index);
+        link.href = person.url;
+
+        const picture = cover(person.image_url);
+        picture.classList.add('site-search__item-cover--round');
+        if (!person.image_url) picture.textContent = person.name.charAt(0).toUpperCase();
+
+        const body = element('span', 'site-search__item-body');
+        body.appendChild(element('span', 'site-search__item-title', person.name));
+        body.appendChild(element('span', 'site-search__item-meta', person.role));
+
+        link.append(picture, body);
+        return listItem(link);
+    }
+
     function groupHeading(text) {
         return listItem(element('div', 'site-search__group', text));
     }
@@ -96,6 +112,7 @@ window.Songstory.searchRenderer = (() => {
         results(payload, query) {
             const local = payload.results;
             const external = payload.external || [];
+            const people = payload.people || [];
             const items = [];
             let index = 0;
 
@@ -103,12 +120,16 @@ window.Songstory.searchRenderer = (() => {
                 items.push(groupHeading('У каталозі'));
                 local.forEach((result) => items.push(resultItem(result, index++)));
             }
+            if (people.length) {
+                items.push(groupHeading('Люди'));
+                people.forEach((person) => items.push(personItem(person, index++)));
+            }
             if (external.length) {
                 items.push(groupHeading('Можна додати з інтернету'));
                 external.forEach((result) => items.push(externalItem(result, index++)));
             }
             const failed = payload.external_failed || [];
-            if (!local.length && !external.length) {
+            if (!local.length && !external.length && !people.length) {
                 if (payload.external_unavailable) {
                     items.push(message('Пошук в інтернеті тимчасово недоступний'));
                 } else if (failed.length) {

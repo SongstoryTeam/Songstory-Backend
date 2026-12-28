@@ -1,0 +1,12 @@
+<a href="{{ item.target_url }}" class="list-row{% if not item.read_at %} is-unread{% endif %}">
+    {% include 'includes/_avatar.html' with person=item.actor size='sm' %}
+    <span class="list-row__title">
+        <strong>{{ item.actor.username }}</strong>
+        {% if item.kind == 'playlist' %}
+            створює плейлист «{{ item.playlist.title }}» до книги «{{ item.book.title }}»
+        {% else %}
+            додає пісню «{{ item.track.title }}» до книги «{{ item.book.title }}»{% if item.chapter %}, {{ item.chapter.display_title }}{% endif %}
+        {% endif %}
+        <span class="notification-time">{{ item.created_at|timesince }} тому</span>
+    </span>
+</a>

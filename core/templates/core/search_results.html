@@ -5,17 +5,17 @@
 
 {% block content %}
     <div class="content-pad">
-        <h1 class="page-title">Пошук книг</h1>
+        <h1 class="page-title">Пошук</h1>
         <form method="get" action="{% url 'core:search' %}" class="search-form" role="search" data-no-busy>
-            <input type="search" name="q" value="{{ query }}" class="form-input" placeholder="Назва книги або автор"
-                   aria-label="Назва книги або автор">
+            <input type="search" name="q" value="{{ query }}" class="form-input" placeholder="Книга, письменник або читач"
+                   aria-label="Книга, письменник або читач">
             <button type="submit" class="btn btn-accent">Шукати</button>
         </form>
 
         {% if not query %}
             <div class="empty-state">
                 <div class="empty-state__title">Що шукаємо?</div>
-                <p class="empty-state__text">Введіть назву книги або ім'я автора. Спершу перевіримо каталог, потім книжкові сервіси в інтернеті.</p>
+                <p class="empty-state__text">Введіть назву книги, ім'я письменника або читача. Спершу перевіримо сайт, потім книжкові сервіси в інтернеті.</p>
             </div>
         {% else %}
             <section class="mt-24">
@@ -30,6 +30,26 @@
                     <p class="text-muted text-sm">У каталозі нічого не знайдено.</p>
                 {% endif %}
             </section>
+
+            {% if authors or readers %}
+                <section class="mt-32">
+                    <h2 class="section-title">Люди</h2>
+                    {% for author in authors %}
+                        <a href="{{ author.get_absolute_url }}" class="list-row">
+                            <i data-lucide="pencil-line" size="18" aria-hidden="true"></i>
+                            <span class="list-row__title">{{ author.name }}</span>
+                            <span class="list-row__meta">Письменник</span>
+                        </a>
+                    {% endfor %}
+                    {% for reader in readers %}
+                        <a href="{% url 'core:reader_detail' reader.username %}" class="list-row">
+                            {% include 'includes/_avatar.html' with person=reader size='sm' %}
+                            <span class="list-row__title">{{ reader.username }}</span>
+                            <span class="list-row__meta">Читач</span>
+                        </a>
+                    {% endfor %}
+                </section>
+            {% endif %}
 
             <section class="mt-32">
                 <h2 class="section-title">Можна додати з інтернету</h2>

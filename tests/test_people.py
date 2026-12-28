@@ -203,3 +203,39 @@ class NotificationTests(TestCase):
     def test_cannot_follow_self(self):
         self.client.force_login(self.actor)
         self.assertEqual(self.client.post(reverse("core:follow_reader", args=["actor"])).status_code, 404)
+
+
+class PeopleSearchTests(TestCase):
+    def setUp(self):
+        self.book = make_book()
+        make_book(title="Чернетка", author="Прихований Шевчук", approved=False)
+        make_user("taras_fan")
+        make_user("blocked_taras", is_active=False)
+
+    def test_suggest_finds_writers_and_readers(self):
+        url = reverse("core:search_suggest")
+        writers = self.client.get(url, {"q": "шевч"}).json()["people"]
+        self.assertEqual([person["name"] for person in writers], ["Тарас Шевченко"])
+        readers = self.client.get(url, {"q": "@taras"}).json()["people"]
+        self.assertEqual([person["name"] for person in readers], ["taras_fan"])
+
+    def test_results_page_lists_people_without_private_data(self):
+        response = self.client.get(reverse("core:search"), {"q": "taras"})
+        self.assertContains(response, reverse("core:reader_detail", args=["taras_fan"]))
+        self.assertNotContains(response, "taras_fan@example.com")
+
+
+class NotificationPanelTests(TestCase):
+    def test_panel_returns_items_and_marks_them_read(self):
+        writer, actor = make_user("writer"), make_user("actor")
+        book = make_book()
+        book.verified_author = writer
+        book.save()
+        recommendations.recommend(actor, make_track(), book)
+        url = reverse("core:notification_panel")
+        self.client.force_login(writer)
+        self.assertEqual(self.client.get(url).status_code, 405)
+        response = self.client.post(url)
+        self.assertContains(response, "додає пісню")
+        self.assertContains(response, 'data-unread="0"')
+        self.assertIsNotNone(Notification.objects.get().read_at)

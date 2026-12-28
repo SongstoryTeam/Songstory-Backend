@@ -81,7 +81,7 @@
             listbox.removeAttribute('aria-busy');
             lastPayload = payload;
             show(searchRenderer.results(payload, query));
-            const total = payload.results.length + (payload.external || []).length;
+            const total = payload.results.length + (payload.people || []).length + (payload.external || []).length;
             announce(total ? `Знайдено підказок: ${total}` : 'Нічого не знайдено');
         } catch (error) {
             window.clearTimeout(skeletonTimer);

@@ -127,3 +127,57 @@
     border-color: var(--clr-accent);
     background: var(--clr-accent-lt);
 }
+
+.topbar__bell-badge[hidden] {
+    display: none;
+}
+
+.notifications-popover {
+    position: absolute;
+    top: 100%;
+    right: var(--topbar-edge);
+    z-index: var(--z-menu);
+    display: flex;
+    flex-direction: column;
+    width: min(380px, calc(100% - 2 * var(--gutter)));
+    max-height: min(70vh, 520px);
+    padding: var(--space-2);
+    background: var(--clr-surface);
+    border: 1px solid var(--clr-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+}
+
+.notifications-popover[hidden] {
+    display: none;
+}
+
+.notifications-popover__title {
+    padding: var(--space-2);
+    font-weight: 600;
+}
+
+.notifications-popover__list {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    font-size: var(--text-sm);
+}
+
+.notifications-popover__state {
+    padding: var(--space-3) var(--space-2);
+    color: var(--clr-muted);
+}
+
+.notifications-popover__all {
+    padding: var(--space-2);
+    text-align: center;
+    font-size: var(--text-sm);
+    color: var(--clr-accent);
+}
+
+.notification-time {
+    display: block;
+    margin-top: 2px;
+    font-size: var(--text-xs);
+    color: var(--clr-muted);
+}

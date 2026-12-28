@@ -7,7 +7,7 @@ from urllib.parse import urlencode
 from core import seo
 from core.models import Book, Genre
 from core.ratelimits import IP, rate_limited
-from core.services import catalog
+from core.services import catalog, people_search
 from core.services.book_search import search_books
 from core.services.external import ExternalBook
 from core.text import clean_query, search_form
@@ -102,8 +102,12 @@ def search(request):
         "external_books": [],
         "external_unavailable": False,
         "external_failed": [],
+        "authors": [],
+        "readers": [],
     }
     if query:
+        context["authors"] = people_search.search_authors(request.user, query, settings.PEOPLE_SEARCH_LIMIT)
+        context["readers"] = people_search.search_readers(query, settings.PEOPLE_SEARCH_LIMIT)
         context["local_books"] = catalog.search_local(request.user, query, settings.SEARCH_PAGE_SIZE)
         if len(search_form(query)) >= MIN_EXTERNAL_QUERY_LENGTH:
             external = search_books(query)
@@ -132,6 +136,28 @@ def serialize_external(item: ExternalBook) -> dict:
     }
 
 
+def serialize_person(name: str, role: str, url: str, image_url: str) -> dict:
+    return {"name": name, "role": role, "url": url, "image_url": image_url}
+
+
+def suggest_people(user, query: str) -> list[dict]:
+    limit = settings.PEOPLE_SUGGEST_LIMIT
+    authors = [
+        serialize_person(author.name, "Письменник", author.get_absolute_url(), author.photo_url)
+        for author in people_search.search_authors(user, query, limit)
+    ]
+    readers = [
+        serialize_person(
+            reader.username,
+            "Читач",
+            reverse("core:reader_detail", args=[reader.username]),
+            getattr(getattr(reader, "profile", None), "avatar_url", ""),
+        )
+        for reader in people_search.search_readers(query, limit)
+    ]
+    return authors + readers
+
+
 @rate_limited("search_suggest", key=IP, methods=("GET",), json=True)
 def search_suggest(request):
     query = clean_query(request.GET.get("q", ""))
@@ -139,6 +165,7 @@ def search_suggest(request):
     all_url = f"{search_url}?{urlencode({'q': query})}"
     payload = {
         "results": [],
+        "people": [],
         "external": [],
         "external_unavailable": False,
         "external_failed": [],
@@ -149,6 +176,7 @@ def search_suggest(request):
 
     local = catalog.search_local(request.user, query, settings.SEARCH_SUGGEST_LIMIT)
     payload["results"] = [serialize_book(book) for book in local]
+    payload["people"] = suggest_people(request.user, query)
 
     wants_external = (
         len(search_form(query)) >= settings.SEARCH_SUGGEST_EXTERNAL_MIN_LENGTH
