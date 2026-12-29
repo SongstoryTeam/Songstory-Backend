@@ -15,12 +15,14 @@
             <nav class="settings-nav" aria-label="Розділи налаштувань">
                 <a class="settings-nav__link" href="#appearance"><i data-lucide="palette" size="16" aria-hidden="true"></i> Вигляд</a>
                 {% if avatar_form %}<a class="settings-nav__link" href="#avatar"><i data-lucide="user-round" size="16" aria-hidden="true"></i> Фото</a>{% endif %}
+                {% if privacy_form %}<a class="settings-nav__link" href="#privacy"><i data-lucide="shield-check" size="16" aria-hidden="true"></i> Конфіденційність</a>{% endif %}
                 <a class="settings-nav__link" href="#account"><i data-lucide="user-round" size="16" aria-hidden="true"></i> Акаунт</a>
             </nav>
 
             <div class="settings__sections">
                 {% include 'includes/settings/_appearance.html' %}
                 {% if avatar_form %}{% include 'includes/settings/_avatar.html' %}{% endif %}
+                {% if privacy_form %}{% include 'includes/settings/_privacy.html' %}{% endif %}
                 {% include 'includes/settings/_account.html' %}
             </div>
         </div>

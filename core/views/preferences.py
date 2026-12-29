@@ -7,7 +7,7 @@ from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_POST
 
-from core.forms import AccentForm, AvatarForm
+from core.forms import AccentForm, AvatarForm, PrivacyForm
 from core.models import UserProfile
 from core.ratelimits import rate_limited
 from core.services.preferences import THEME_OPTIONS
@@ -16,6 +16,7 @@ JSON_MIME = "application/json"
 HTML_MIME = "text/html"
 SETTINGS_TEMPLATE = "core/settings.html"
 AVATAR_ANCHOR = "#avatar"
+PRIVACY_ANCHOR = "#privacy"
 
 
 def settings_context(request, avatar_form: AvatarForm | None = None) -> dict:
@@ -23,6 +24,7 @@ def settings_context(request, avatar_form: AvatarForm | None = None) -> dict:
     if request.user.is_authenticated:
         profile = UserProfile.objects.for_user(request.user)
         context["accent_form"] = AccentForm(instance=profile)
+        context["privacy_form"] = PrivacyForm(instance=profile)
         context["avatar_form"] = avatar_form or AvatarForm(instance=profile)
     return context
 
@@ -75,3 +77,16 @@ def remove_avatar(request):
     UserProfile.objects.for_user(request.user).reset_avatar()
     messages.success(request, "Фото профілю прибрано.")
     return avatar_redirect()
+
+
+@login_required
+@require_POST
+@rate_limited("privacy")
+def update_privacy(request):
+    form = PrivacyForm(request.POST, instance=UserProfile.objects.for_user(request.user))
+    if form.is_valid():
+        form.save()
+        messages.success(request, "Налаштування конфіденційності збережено.")
+    else:
+        messages.error(request, "Оберіть варіант зі списку.")
+    return redirect(f"{reverse('core:settings')}{PRIVACY_ANCHOR}")

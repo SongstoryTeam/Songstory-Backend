@@ -1,0 +1,1 @@
+{% if person.profile.visibility != 'private' or person.pk == user.pk %}<a href="{% url 'core:reader_detail' person.username %}">{{ person.username }}</a>{% else %}{{ person.username }}{% endif %}

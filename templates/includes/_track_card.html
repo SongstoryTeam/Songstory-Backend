@@ -74,7 +74,7 @@
         {% if notes %}
             <ul class="track-card__notes">
                 {% for item in notes|slice:":3" %}
-                    <li><strong><a href="{% url 'core:reader_detail' item.user.username %}">{{ item.user.username }}</a>:</strong> {{ item.comment }}</li>
+                    <li><strong>{% include 'includes/_username.html' with person=item.user %}:</strong> {{ item.comment }}</li>
                 {% endfor %}
             </ul>
         {% endif %}

@@ -11,13 +11,16 @@ from core.forms import AuthorProfileForm
 from core.models import Author, Book, Playlist, Recommendation
 from core.ratelimits import rate_limited
 from core.services import authors as author_service
-from core.services import reactions
+from core.services import privacy, reactions
 from core.services.recommendations import build_groups, with_relations
 from core.utils.pagination import paginate
 
 
-def get_reader(username: str) -> User:
-    return get_object_or_404(User.objects.select_related("profile"), username=username, is_active=True)
+def get_reader(viewer, username: str) -> User:
+    reader = get_object_or_404(User.objects.select_related("profile"), username=username, is_active=True)
+    if not privacy.can_view_page(viewer, reader):
+        raise Http404
+    return reader
 
 
 def sections(books, scope, viewer) -> list[dict]:
@@ -76,7 +79,7 @@ def author_edit(request, slug: str):
 
 
 def reader_detail(request, username: str):
-    reader = get_reader(username)
+    reader = get_reader(request.user, username)
     books = (
         Book.objects.listed_for(request.user)
         .filter(recommendations__user=reader)
@@ -105,5 +108,6 @@ def reader_detail(request, username: str):
             "authored_books": author_service.authored_by(reader, request.user),
             "follow": reactions.follow_state(request.user, reader=reader),
             "is_self": request.user.pk == reader.pk,
+            "is_private": privacy.is_page_private(reader),
         },
     )

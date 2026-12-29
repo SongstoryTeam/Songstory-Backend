@@ -61,7 +61,7 @@ def follow_author(request, slug: str):
 @require_POST
 @rate_limited("follow")
 def follow_reader(request, username: str):
-    reader = get_reader(username)
+    reader = get_reader(request.user, username)
     if reader.pk == request.user.pk:
         raise Http404
     return respond(request, reactions.toggle_follow(request.user, reader=reader), "core:home")

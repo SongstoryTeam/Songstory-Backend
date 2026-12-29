@@ -4,6 +4,7 @@ from django.db.models import Q
 from django.utils import timezone
 
 from core.models import Book, Follow, Notification
+from core.services.privacy import is_page_private
 
 
 UNREAD_CACHE_KEY = "notifications:unread:{}"
@@ -14,7 +15,9 @@ def forget_unread(user_ids) -> None:
 
 
 def recipients_for(book: Book, actor) -> set[int]:
-    condition = Q(book=book) | Q(reader=actor)
+    condition = Q(book=book)
+    if not is_page_private(actor):
+        condition |= Q(reader=actor)
     if book.author_id:
         condition |= Q(author_id=book.author_id)
     recipients = set(Follow.objects.filter(condition).values_list("follower_id", flat=True))

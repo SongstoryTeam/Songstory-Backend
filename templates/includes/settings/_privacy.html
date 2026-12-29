@@ -1,0 +1,18 @@
+<section class="form-box" id="privacy" aria-labelledby="privacy-title">
+    <h2 class="section-title" id="privacy-title">Конфіденційність</h2>
+    <form method="post" action="{% url 'core:privacy_update' %}">
+        {% csrf_token %}
+        <fieldset class="privacy-options">
+            <legend class="text-sm">{{ privacy_form.visibility.label }}</legend>
+            {% for option in privacy_form.visibility %}
+                <label class="privacy-option">{{ option.tag }} <span>{{ option.choice_label }}</span></label>
+            {% endfor %}
+        </fieldset>
+        <ul class="privacy-hints text-muted text-xs">
+            <li>«Видно всім»: профіль є в пошуку й відкривається за посиланням.</li>
+            <li>«Лише за посиланням»: профілю немає в пошуку, але посилання працює.</li>
+            <li>«Прихований»: сторінку бачите тільки ви. Ваші рекомендації, плейлисти й коментарі залишаються на сторінках книг з вашим іменем користувача.</li>
+        </ul>
+        <button type="submit" class="btn btn-accent">Зберегти</button>
+    </form>
+</section>

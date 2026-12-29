@@ -239,3 +239,51 @@ class NotificationPanelTests(TestCase):
         self.assertContains(response, "додає пісню")
         self.assertContains(response, 'data-unread="0"')
         self.assertIsNotNone(Notification.objects.get().read_at)
+
+
+class ProfilePrivacyTests(TestCase):
+    def setUp(self):
+        self.owner = make_user("hidden_reader")
+        self.viewer = make_user("viewer")
+        self.book = make_book()
+        recommendations.recommend(self.owner, make_track(), self.book, comment="Пасує")
+        self.page = reverse("core:reader_detail", args=[self.owner.username])
+        self.queue = reverse("core:book_queue", args=[self.book.slug])
+
+    def choose(self, visibility):
+        self.client.force_login(self.owner)
+        response = self.client.post(reverse("core:privacy_update"), {"visibility": visibility})
+        self.assertEqual(response.status_code, 302)
+        self.client.force_login(self.viewer)
+
+    def found(self):
+        return self.client.get(reverse("core:search_suggest"), {"q": "hidden"}).json()["people"]
+
+    def test_unlisted_is_reachable_but_not_searchable(self):
+        self.choose("unlisted")
+        self.assertEqual(self.found(), [])
+        self.assertEqual(self.client.get(self.page).status_code, 200)
+
+    def test_private_page_is_closed_to_everyone_else(self):
+        self.choose("private")
+        self.assertEqual(self.found(), [])
+        self.assertEqual(self.client.get(self.page).status_code, 404)
+        self.assertEqual(self.client.get(self.queue, {"by": self.owner.username}).status_code, 404)
+        follow = reverse("core:follow_reader", args=[self.owner.username])
+        self.assertEqual(self.client.post(follow).status_code, 404)
+        book_page = self.client.get(self.book.get_absolute_url())
+        self.assertContains(book_page, "hidden_reader")
+        self.assertNotContains(book_page, self.page)
+        self.client.force_login(self.owner)
+        self.assertContains(self.client.get(self.page), "бачите лише ви")
+
+    def test_private_reader_followers_are_not_notified(self):
+        Follow.objects.create(follower=self.viewer, reader=self.owner)
+        self.choose("private")
+        recommendations.recommend(self.owner, make_track("aaaaaaaaaaa"), self.book)
+        self.assertFalse(Notification.objects.exists())
+
+    def test_unknown_value_is_rejected(self):
+        self.client.force_login(self.owner)
+        self.client.post(reverse("core:privacy_update"), {"visibility": "secret"})
+        self.assertEqual(self.client.get(self.page).status_code, 200)

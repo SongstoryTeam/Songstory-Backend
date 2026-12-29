@@ -16,7 +16,7 @@
         </nav>
 
         <header class="chapter-header">
-            <p class="eyebrow">Плейлист · <a href="{% url 'core:reader_detail' playlist.user.username %}">{{ playlist.user.username }}</a></p>
+            <p class="eyebrow">Плейлист · {% include 'includes/_username.html' with person=playlist.user %}</p>
             <h1 class="page-title">{{ playlist.title }}</h1>
             {% if playlist.description %}<p class="text-muted">{{ playlist.description }}</p>{% endif %}
             {% if items %}

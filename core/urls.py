@@ -65,6 +65,7 @@ urlpatterns = [
     path("notifications/panel/", notifications.notification_panel, name="notification_panel"),
     path("profile/", accounts.profile, name="profile"),
     path("settings/", preferences.settings_page, name="settings"),
+    path("settings/privacy/", preferences.update_privacy, name="privacy_update"),
     path("settings/accent/", preferences.update_accent, name="accent_update"),
     path("settings/avatar/", preferences.update_avatar, name="avatar_update"),
     path("settings/avatar/remove/", preferences.remove_avatar, name="avatar_remove"),

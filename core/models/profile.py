@@ -22,6 +22,15 @@ class Accent(models.TextChoices):
     VIOLET = "violet", "Фіалка"
 
 
+class ProfileVisibility(models.TextChoices):
+    PUBLIC = "public", "Видно всім"
+    UNLISTED = "unlisted", "Лише за посиланням"
+    PRIVATE = "private", "Прихований"
+
+
+UNSEARCHABLE_VISIBILITIES = (ProfileVisibility.UNLISTED, ProfileVisibility.PRIVATE)
+
+
 AVATAR_FIELDS = ("avatar_url", "avatar_x", "avatar_y", "avatar_zoom")
 
 
@@ -39,6 +48,13 @@ class UserProfile(models.Model):
         max_length=limits.ACCENT_MAX_LENGTH,
         choices=Accent.choices,
         default=Accent.TERRACOTTA,
+    )
+
+    visibility = models.CharField(
+        "Видимість профілю",
+        max_length=limits.CODE_MAX_LENGTH,
+        choices=ProfileVisibility.choices,
+        default=ProfileVisibility.PUBLIC,
     )
 
     avatar_url = models.URLField("Фото профілю", max_length=limits.URL_MAX_LENGTH, blank=True)

@@ -54,7 +54,7 @@
                             <h3 class="section-title"><a href="{{ section.book.get_absolute_url }}">{{ section.book.title }}</a></h3>
                             {% url 'core:book_queue' section.book.slug as book_queue_url %}
                             <button type="button" class="btn btn-accent btn-sm"
-                                    data-queue-url="{{ book_queue_url }}?by={{ section.book.verified_author.username|urlencode }}">
+                                    data-queue-url="{{ book_queue_url }}?soundtrack=1">
                                 <i data-lucide="play" size="14" aria-hidden="true"></i> Слухати все
                             </button>
                         </div>

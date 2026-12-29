@@ -8,7 +8,7 @@ from django.utils.functional import cached_property
 
 from . import limits
 from .models import AuthorVerification, Genre, Platform, Track, UserProfile
-from .models.profile import AVATAR_FIELDS
+from .models.profile import AVATAR_FIELDS, ProfileVisibility
 from .services import suggestions as suggestion_service
 from .services.avatars import AvatarRejected, validate_avatar_url
 from .services.books import find_duplicate, pending_books_left
@@ -151,7 +151,7 @@ class ProfileForm(StyledFormMixin, forms.ModelForm):
     bio = forms.CharField(
         label="Про себе",
         required=False,
-        help_text="Цей текст видно всім на вашій публічній сторінці.",
+        help_text="Цей текст видно на вашій публічній сторінці. Хто її бачить, визначають налаштування конфіденційності.",
         widget=forms.Textarea(attrs={"rows": TEXTAREA_ROWS_DEFAULT}),
     )
 
@@ -594,3 +594,13 @@ class AuthorProfileForm(StyledFormMixin, forms.Form):
 
     def links(self) -> dict[str, str]:
         return {kind.code: self.cleaned_data[f"{self.LINK_PREFIX}{kind.code}"] for kind in LINK_KINDS}
+
+
+class PrivacyForm(forms.ModelForm):
+    visibility = forms.ChoiceField(
+        label="Хто бачить мою сторінку", choices=ProfileVisibility.choices, widget=forms.RadioSelect
+    )
+
+    class Meta:
+        model = UserProfile
+        fields = ["visibility"]

@@ -89,7 +89,7 @@ def book_scope(book: Book) -> tuple[QuerySet, bool]:
 
 
 def with_relations(queryset: QuerySet) -> QuerySet:
-    return queryset.select_related("track", "user", "chapter__book").order_by("created_at", "pk")
+    return queryset.select_related("track", "user__profile", "chapter__book").order_by("created_at", "pk")
 
 
 def grouped_recommendations(book: Book, chapter: Chapter | None, user) -> list[TrackGroup]:

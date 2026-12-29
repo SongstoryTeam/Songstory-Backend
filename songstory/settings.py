@@ -25,7 +25,7 @@ DEVELOPER_NAME = env_value("DEVELOPER_NAME", "Іван Амброзяк")
 DEVELOPER_ROLE = env_value("DEVELOPER_ROLE", "Backend-розробник")
 DEVELOPER_URL = env_value("DEVELOPER_URL", "https://www.ivasx.pp.ua/uk/")
 DEVELOPER_PROFILES = [url.strip() for url in env.list("DEVELOPER_PROFILES", default=[]) if url.strip()]
-LEGAL_UPDATED = "27 грудня 2026"
+LEGAL_UPDATED = "29 грудня 2026"
 SITE_ID = 1
 
 INSTALLED_APPS = [
@@ -132,6 +132,7 @@ RATE_LIMITS = {
     "suggestion_withdraw": "30/h",
     "staff_action": "120/m",
     "like": "60/m",
+    "privacy": "20/h",
     "follow": "30/m",
     "author_edit": "20/h",
 }

@@ -181,3 +181,29 @@
     font-size: var(--text-xs);
     color: var(--clr-muted);
 }
+
+.privacy-options {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-3);
+    padding: 0;
+    border: 0;
+}
+
+.privacy-option {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    cursor: pointer;
+}
+
+.privacy-option input {
+    accent-color: var(--clr-accent);
+}
+
+.privacy-hints {
+    display: grid;
+    gap: 4px;
+    margin: 0 0 var(--space-3);
+    padding-left: var(--space-3);
+}

@@ -26,6 +26,10 @@
             </div>
         </header>
 
+        {% if is_private %}
+            <div class="alert alert--warning mt-16">Ваш профіль прихований: цю сторінку бачите лише ви. <a href="{% url 'core:settings' %}#privacy" class="text-accent">Змінити</a></div>
+        {% endif %}
+
         {% if authored_books %}
             <section class="mt-32" aria-labelledby="reader-books">
                 <h2 class="section-title" id="reader-books">Книги автора</h2>
