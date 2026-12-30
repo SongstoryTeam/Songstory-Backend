@@ -1,0 +1,13 @@
+<dialog class="story-dialog" data-story-dialog aria-labelledby="story-title"
+        data-story-loading="Малюємо картинку…"
+        data-story-ready="Картинка готова"
+        data-story-failed="Не вдалося створити картинку. Спробуйте ще раз.">
+    <h2 class="section-title" id="story-title">Картинка для сторіс</h2>
+    <p class="text-muted text-sm" role="status" data-story-status></p>
+    <img class="story-dialog__preview" alt="Попередній перегляд картинки" data-story-preview hidden>
+    <div class="story-dialog__actions">
+        <button type="button" class="btn btn-accent" data-story-share hidden>Поділитися</button>
+        <a class="btn btn-ghost" data-story-download hidden>Завантажити</a>
+        <button type="button" class="btn btn-ghost" data-story-close>Закрити</button>
+    </div>
+</dialog>

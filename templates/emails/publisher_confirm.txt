@@ -1,0 +1,12 @@
+{% autoescape off %}Вітаємо!
+
+Користувач {{ verification.user.username }} на сайті {{ site_name }} повідомляє, що є автором книги «{{ verification.book.title }}», і вказав цю адресу як пошту видавництва.
+
+Якщо це правда, підтвердіть за посиланням:
+{{ site_url }}{% url 'core:publisher_confirm' token %}
+
+Якщо ви не знаєте цієї людини або книга не ваша, просто проігноруйте лист.
+
+З повагою,
+команда {{ site_name }}
+{% endautoescape %}

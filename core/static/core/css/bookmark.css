@@ -1,0 +1,96 @@
+@page {
+    size: auto;
+    margin: 10mm;
+}
+
+body {
+    margin: 0;
+    padding: var(--space-5);
+    background: var(--clr-bg);
+    color: var(--clr-ink);
+    font-family: var(--ff-body);
+}
+
+.bookmark-tools {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: var(--space-4);
+    margin-bottom: var(--space-5);
+}
+
+.bookmark-tools a {
+    color: var(--clr-accent-dk);
+}
+
+.bookmark {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-sizing: border-box;
+    width: 55mm;
+    height: 180mm;
+    margin: 0 auto;
+    padding: 12mm 5mm 7mm;
+    overflow: hidden;
+    border-top: 8mm solid var(--clr-accent);
+    background: var(--clr-white);
+    color: var(--clr-ink);
+    text-align: center;
+}
+
+.bookmark__lead,
+.bookmark__author,
+.bookmark__hint,
+.bookmark__site {
+    margin: 0;
+}
+
+.bookmark__title {
+    margin: 4mm 0 2mm;
+    font-family: var(--ff-display);
+    font-size: 15pt;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+.bookmark__author,
+.bookmark__hint {
+    font-size: 9pt;
+}
+
+.bookmark__qr {
+    width: 42mm;
+    margin: auto 0 3mm;
+}
+
+.bookmark__qr svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.bookmark__site {
+    margin-top: 6mm;
+    font-family: var(--ff-display);
+    font-size: 10pt;
+}
+
+@media print {
+    body {
+        padding: 0;
+        background: none;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .bookmark-tools {
+        display: none;
+    }
+
+    .bookmark {
+        margin: 0;
+        outline: 1px dashed var(--clr-shelf);
+    }
+}

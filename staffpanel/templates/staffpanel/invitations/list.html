@@ -1,0 +1,63 @@
+{% extends 'staffpanel/base.html' %}
+
+{% block title %}Запрошення авторів — Панель керування — {{ SITE_NAME }}{% endblock %}
+{% block panel_title %}Запрошення авторів{% endblock %}
+{% block panel_lead %}Особисте посилання підтверджує авторство без документів. Надсилайте його лише на перевірений офіційний контакт.{% endblock %}
+
+{% block panel_content %}
+    {% if created %}
+        <section class="panel-card mb-16" aria-labelledby="created-title">
+            <h2 class="panel-card__title" id="created-title">Запрошення готове</h2>
+            <p class="text-muted text-sm">Скопіюйте зараз: посилання показується лише один раз.</p>
+            <textarea class="form-input" rows="10" readonly aria-label="Текст запрошення">{{ created.message }}</textarea>
+            <button type="button" class="btn btn-ghost btn-sm mt-16" data-share
+                    data-share-title="Запрошення" data-share-url="{{ created.link }}"
+                    data-share-done="Посилання скопійовано" data-share-failed="Не вдалося скопіювати">
+                <i data-lucide="link" size="16" aria-hidden="true"></i>
+                <span data-share-label aria-live="polite">Скопіювати посилання</span>
+            </button>
+        </section>
+    {% endif %}
+    {% if form %}{% include 'staffpanel/_form_card.html' with title="Нове запрошення" submit="Створити посилання" %}{% endif %}
+
+    {% if page.object_list %}
+        <div class="table-wrap">
+            <table class="data-table">
+                <caption class="visually-hidden">Запрошення письменників</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Письменник</th>
+                        <th scope="col">Куди надіслано</th>
+                        <th scope="col">Стан</th>
+                        <th scope="col">Діє до</th>
+                        <th scope="col"><span class="visually-hidden">Дії</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in page.object_list %}
+                        <tr>
+                            <td class="data-table__main"><a href="{{ item.author.get_absolute_url }}">{{ item.author.name }}</a></td>
+                            <td>{{ item.contact }}</td>
+                            <td>{{ item.get_state_display }}{% if item.accepted_by %}: {{ item.accepted_by.username }}{% endif %}</td>
+                            <td>{{ item.expires_at|date:"SHORT_DATE_FORMAT" }}</td>
+                            <td class="data-table__actions">
+                                {% if can_revoke and item.state == open_state %}
+                                    <form method="post" action="{% url 'staff:invitation_revoke' item.pk %}">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-ghost btn-sm">Відкликати</button>
+                                    </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include 'includes/_pagination.html' with anchor='' %}
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-state__title">Запрошень ще немає</div>
+            <p class="empty-state__text">Почніть з письменника, чиї книги вже є в каталозі.</p>
+        </div>
+    {% endif %}
+{% endblock %}

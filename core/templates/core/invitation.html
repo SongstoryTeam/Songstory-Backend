@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}Запрошення для письменника | {{ SITE_NAME }}{% endblock %}
+{% block meta_robots %}noindex, nofollow{% endblock %}
+
+{% block content %}
+    <div class="content-pad">
+        <section class="form-box form-box--narrow">
+            {% if not invitation %}
+                <h1 class="page-title">Запрошення недійсне</h1>
+                <p class="text-muted">Його вже використано, відкликано або минув строк дії. Напишіть тому, хто його надіслав.</p>
+            {% else %}
+                <h1 class="page-title">{{ invitation.author.name }}, запрошуємо вас</h1>
+                <p>Прийміть запрошення, щоб додати саундтрек від автора до своїх книг і поділитися ним із читачами.</p>
+                {% if books %}
+                    <ul class="mt-16">{% for book in books %}<li><a href="{{ book.get_absolute_url }}">{{ book.title }}</a></li>{% endfor %}</ul>
+                    {% if user.is_authenticated %}
+                        <p class="text-muted text-sm mt-16">Авторство буде закріплено за акаунтом {{ user.username }}.</p>
+                        <form method="post" class="mt-16">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-accent">Це мої книги</button>
+                        </form>
+                    {% else %}
+                        <div class="header-actions mt-16">
+                            <a class="btn btn-accent" href="{% url 'signup' %}?next={{ request.path|urlencode }}">Створити акаунт</a>
+                            <a class="btn btn-ghost" href="{% url 'login' %}?next={{ request.path|urlencode }}">Увійти</a>
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <p class="text-muted mt-16">Зараз немає книг, авторство яких можна підтвердити.</p>
+                {% endif %}
+            {% endif %}
+        </section>
+    </div>
+{% endblock %}

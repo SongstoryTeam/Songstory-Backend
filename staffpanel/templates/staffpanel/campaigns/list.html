@@ -1,0 +1,45 @@
+{% extends 'staffpanel/base.html' %}
+
+{% block title %}QR-кампанії — Панель керування — {{ SITE_NAME }}{% endblock %}
+{% block panel_title %}QR-кампанії{% endblock %}
+{% block panel_lead %}Окремий код для кожного видавництва чи книгарні показує, звідки приходять читачі.{% endblock %}
+
+{% block panel_content %}
+    {% if form %}{% include 'staffpanel/_form_card.html' with title="Новий QR-код" submit="Створити" %}{% endif %}
+
+    {% if page.object_list %}
+        <div class="table-wrap">
+            <table class="data-table">
+                <caption class="visually-hidden">QR-кампанії та кількість сканувань</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Партнер</th>
+                        <th scope="col">Книга</th>
+                        <th scope="col">Сканувань</th>
+                        <th scope="col">Матеріали</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in page.object_list %}
+                        <tr>
+                            <td class="data-table__main">{{ item.partner }}</td>
+                            <td><a href="{{ item.book.get_absolute_url }}">{{ item.book.title }}</a></td>
+                            <td>{{ item.scans }}</td>
+                            <td class="data-table__actions">
+                                <a class="btn btn-ghost btn-sm" href="{% url 'core:bookmark' item.book.slug %}?campaign={{ item.code }}">Закладка</a>
+                                <a class="btn btn-ghost btn-sm" href="{% url 'core:qr_download' item.book.slug 'svg' %}?campaign={{ item.code }}" download>SVG</a>
+                                <a class="btn btn-ghost btn-sm" href="{% url 'core:qr_download' item.book.slug 'png' %}?campaign={{ item.code }}" download>PNG</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include 'includes/_pagination.html' with anchor='' %}
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-state__title">Кодів ще немає</div>
+            <p class="empty-state__text">Створіть код для першого партнера.</p>
+        </div>
+    {% endif %}
+{% endblock %}

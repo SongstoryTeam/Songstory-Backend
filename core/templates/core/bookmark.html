@@ -1,0 +1,27 @@
+{% load static %}<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Закладка: {{ book.title }} | {{ SITE_NAME }}</title>
+    <link rel="stylesheet" href="{% static 'core/css/tokens.css' %}">
+    <link rel="stylesheet" href="{% static 'core/css/bookmark.css' %}">
+</head>
+<body>
+    <nav class="bookmark-tools" aria-label="Дії із закладкою">
+        <p>Друкуйте в масштабі 100% (Ctrl+P або ⌘P).</p>
+        <a href="{% url 'core:qr_download' book.slug 'svg' %}{% if campaign %}?campaign={{ campaign.code }}{% endif %}" download>QR у SVG</a>
+        <a href="{% url 'core:qr_download' book.slug 'png' %}{% if campaign %}?campaign={{ campaign.code }}{% endif %}" download>QR у PNG</a>
+        <a href="{{ book.get_absolute_url }}">До книги</a>
+    </nav>
+    <main class="bookmark">
+        <p class="bookmark__lead">Читайте під музику</p>
+        <h1 class="bookmark__title">{{ book.title }}</h1>
+        {% if book.author %}<p class="bookmark__author">{{ book.author.name }}</p>{% endif %}
+        <div class="bookmark__qr" role="img" aria-label="QR-код: {{ target_url }}">{{ qr_svg|safe }}</div>
+        <p class="bookmark__hint">Наведіть камеру телефона на код</p>
+        <p class="bookmark__site">{{ SITE_NAME }}</p>
+    </main>
+</body>
+</html>
